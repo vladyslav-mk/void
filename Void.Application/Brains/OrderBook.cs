@@ -2,16 +2,28 @@
 
 public class OrderBook
 {
-    public IEnumerable<Order> Orders { get; init; }
+    public IEnumerable<Order> Bids { get; init; }
+
+    public IEnumerable<Order> Asks { get; init; }
+
+    public decimal CalculateProfit(decimal budget)
+    {
+        var amount = CalculateAffordableAmount(budget);
+        var total = CalculateExpectedTotal(amount);
+        
+        return total - budget;
+    }
 
     public OrderBook()
     {
-        Orders = Array.Empty<Order>();
+        Bids = Array.Empty<Order>();
+        Asks = Array.Empty<Order>();
     }
 
-    public OrderBook(IEnumerable<Order> orders)
+    public OrderBook(IEnumerable<Order> bids, IEnumerable<Order> asks)
     {
-        Orders = orders;
+        Bids = bids;
+        Asks = asks;
     }
 
     public decimal CalculateAffordableAmount(decimal budget)
@@ -19,7 +31,7 @@ public class OrderBook
         decimal cumulativeAmount = decimal.Zero, cumulativeTotal = decimal.Zero;
 
         bool isUnfinished;
-        var last = Orders.AsEnumerable().GetEnumerator();
+        var last = Asks.AsEnumerable().GetEnumerator();
 
         while ((isUnfinished = last.MoveNext()) && (cumulativeTotal + last.Current.Total) < budget)
         {
@@ -30,10 +42,32 @@ public class OrderBook
         if (isUnfinished)
         {
             var surplus = budget - cumulativeTotal;
-            cumulativeAmount += last.Current.Amount * surplus / last.Current.Total;
+            cumulativeAmount += surplus / last.Current.Price;
         }
 
         return cumulativeAmount;
+    }
+
+    public decimal CalculateExpectedTotal(decimal amount)
+    {
+        decimal cumulativeAmount = decimal.Zero, cumulativeTotal = decimal.Zero;
+
+        bool isUnfinished;
+        var last = Bids.AsEnumerable().GetEnumerator();
+
+        while ((isUnfinished = last.MoveNext()) && (cumulativeAmount + last.Current.Amount) < amount)
+        {
+            cumulativeAmount += last.Current.Amount;
+            cumulativeTotal += last.Current.Total;
+        }
+
+        if (isUnfinished)
+        {
+            var dearth = amount - cumulativeAmount;
+            cumulativeTotal += dearth * last.Current.Price;
+        }
+
+        return cumulativeTotal;
     }
 }
 
