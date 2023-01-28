@@ -9,5 +9,8 @@ public interface IGateExchange
     Task<CurrencyPair[]> GetAllCurrencyPairs();
 
     [Get("/spot/order_book")]
-    Task<Order> GetOrderBook([AliasAs("currency_pair")] string currencyPair);
+    Task<OrderBook> GetOrderBook([AliasAs("currency_pair")] string currencyPair);
+
+    [Get("/spot/tickers")]
+    Task<Ticker[]> GetAllTickers();
 }

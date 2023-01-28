@@ -35,29 +35,29 @@ public class ValuesController : ControllerBase
 	[HttpGet]
 	public async Task<ActionResult> Get(decimal budget, string comparisonName)
     {
-        var bybitPairsTask = bybitExchange.GetAllSymbols();
-		var gatePairsTask = gateExchange.GetAllCurrencyPairs();
+        var bybitTickersTask = bybitExchange.GetAllTickers();
+		var gateTickersTask = gateExchange.GetAllTickers();
 
-		await Task.WhenAll(bybitPairsTask, gatePairsTask);
-		(var bybitPairs, var gatePairs) = ((await bybitPairsTask).Result.List, await gatePairsTask);
+		await Task.WhenAll(bybitTickersTask, gateTickersTask);
+		(var bybitTickers, var gateTickers) = ((await bybitTickersTask).Result.List, await gateTickersTask);
 
-        bybitPairs = bybitPairs.IntersectBy(gatePairs.Select(x => x.ComparisonName), x => x.ComparisonName).ToArray();
-        gatePairs = gatePairs.IntersectBy(bybitPairs.Select(x => x.ComparisonName), x => x.ComparisonName).ToArray();
+        bybitTickers = bybitTickers.IntersectBy(gateTickers.Select(x => x.ComparisonName), x => x.ComparisonName).ToArray();
+        gateTickers = gateTickers.IntersectBy(bybitTickers.Select(x => x.ComparisonName), x => x.ComparisonName).ToArray();
 
-		var bybitPair = bybitPairs.First(x => x.ComparisonName == comparisonName);
-		var gatePair = gatePairs.First(x => x.ComparisonName == bybitPair.ComparisonName);
+		var bybitTicker = bybitTickers.First(x => x.ComparisonName == comparisonName);
+		var gateTicker = gateTickers.First(x => x.ComparisonName == bybitTicker.ComparisonName);
 
-		var bybitOrderBookTask = bybitExchange.GetOrderBook(bybitPair.Name);
-		var gateOrderBookTask = gateExchange.GetOrderBook(gatePair.Id);
+		var bybitOrderBookTask = bybitExchange.GetOrderBook(bybitTicker.Name);
+		var gateOrderBookTask = gateExchange.GetOrderBook(gateTicker.CurrencyPair);
 
 		await Task.WhenAll(bybitOrderBookTask, gateOrderBookTask);
 		(var bybitOrderBook, var gateOrderBook) = ((await bybitOrderBookTask).Result, await gateOrderBookTask);
 
-		var bybitBid = bybitOrderBook.Bids.First().First();
-        var bybitAsk = bybitOrderBook.Asks.First().First();
+		var bybitBid = bybitTicker.BestBid;
+        var bybitAsk = bybitTicker.BestAsk;
 
-        var gateBid = gateOrderBook.Bids.First().First();
-        var gateAsk = gateOrderBook.Asks.First().First();
+        var gateBid = gateTicker.HighestBid;
+        var gateAsk = gateTicker.LowestAsk;
 
 		var bybitBids = bybitOrderBook.Bids.Select(x => new Order { Price = decimal.Parse(x[0]), Amount = decimal.Parse(x[1]) });
 		var bybitAsks = bybitOrderBook.Asks.Select(x => new Order { Price = decimal.Parse(x[0]), Amount = decimal.Parse(x[1]) });
@@ -68,7 +68,7 @@ public class ValuesController : ControllerBase
 		var orderBookBybitGate = new OrderBook(bybitBids, gateAsks);
 		var orderBookGateBybit = new OrderBook(gateBids, bybitAsks);
 
-        return Ok($"pair: {gatePair.Id}\nbybitBid: {bybitBid}\nbybitAsk: {bybitAsk}\ngateBid: {gateBid}\ngateAsk: {gateAsk}\n" +
+        return Ok($"pair: {gateTicker.CurrencyPair}\nbybitBid: {bybitBid}\nbybitAsk: {bybitAsk}\ngateBid: {gateBid}\ngateAsk: {gateAsk}\n" +
 			$"budget: {budget}$\n" +
             $"bybit >> gate = {(decimal.Parse(gateAsk) * 100 / decimal.Parse(bybitBid)) - 100:0.###}% ~ {orderBookGateBybit.CalculateProfit(budget):0.#########}$\n" +
             $"gate >> bybit = {(decimal.Parse(bybitAsk) * 100 / decimal.Parse(gateBid)) - 100:0.###}% ~ {orderBookBybitGate.CalculateProfit(budget):0.#########}$");

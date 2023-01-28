@@ -9,5 +9,8 @@ public interface IBybitExchange
     Task<BybitWrapper<SymbolList>> GetAllSymbols();
 
     [Get("/public/quote/depth")]
-    Task<BybitWrapper<Order>> GetOrderBook(string symbol);
+    Task<BybitWrapper<OrderBook>> GetOrderBook(string symbol);
+
+    [Get("/public/quote/ticker/24hr")]
+    Task<BybitWrapper<TickerList>> GetAllTickers();
 }
