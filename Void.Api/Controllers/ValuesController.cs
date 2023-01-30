@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using System.Threading;
 using Void.Application.Brains;
 using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Gate;
@@ -21,10 +22,10 @@ public class ValuesController : ControllerBase
 	}
 
 	[HttpGet("list")]
-	public async Task<ActionResult> Get()
+	public async Task<ActionResult> Get(CancellationToken cancellationToken)
     {
-        var bybitPairsTask = bybitExchange.GetAllSymbols();
-        var gatePairsTask = gateExchange.GetAllCurrencyPairs();
+        var bybitPairsTask = bybitExchange.GetAllSymbols(cancellationToken);
+        var gatePairsTask = gateExchange.GetAllCurrencyPairs(cancellationToken);
 
         await Task.WhenAll(bybitPairsTask, gatePairsTask);
         (var bybitPairs, var gatePairs) = ((await bybitPairsTask).Result.List, await gatePairsTask);
@@ -33,10 +34,10 @@ public class ValuesController : ControllerBase
     }
 
 	[HttpGet]
-	public async Task<ActionResult> Get(decimal budget, string comparisonName)
+	public async Task<ActionResult> Get(decimal budget, string comparisonName, CancellationToken cancellationToken)
     {
-        var bybitTickersTask = bybitExchange.GetAllTickers();
-		var gateTickersTask = gateExchange.GetAllTickers();
+        var bybitTickersTask = bybitExchange.GetAllTickers(cancellationToken);
+		var gateTickersTask = gateExchange.GetAllTickers(cancellationToken);
 
 		await Task.WhenAll(bybitTickersTask, gateTickersTask);
 		(var bybitTickers, var gateTickers) = ((await bybitTickersTask).Result.List, await gateTickersTask);
@@ -47,8 +48,8 @@ public class ValuesController : ControllerBase
 		var bybitTicker = bybitTickers.First(x => x.ComparisonName == comparisonName);
 		var gateTicker = gateTickers.First(x => x.ComparisonName == bybitTicker.ComparisonName);
 
-		var bybitOrderBookTask = bybitExchange.GetOrderBook(bybitTicker.Name);
-		var gateOrderBookTask = gateExchange.GetOrderBook(gateTicker.CurrencyPair);
+		var bybitOrderBookTask = bybitExchange.GetOrderBook(bybitTicker.Name, cancellationToken);
+		var gateOrderBookTask = gateExchange.GetOrderBook(gateTicker.CurrencyPair, cancellationToken: cancellationToken);
 
 		await Task.WhenAll(bybitOrderBookTask, gateOrderBookTask);
 		(var bybitOrderBook, var gateOrderBook) = ((await bybitOrderBookTask).Result, await gateOrderBookTask);
