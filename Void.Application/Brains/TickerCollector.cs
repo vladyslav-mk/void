@@ -27,7 +27,7 @@ public sealed class TickerCollector : BackgroundService
         logger.LogInformation("Background service has been started...");
         
         var pairsBybitGate = await GetPairNames(stoppingToken);
-        await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
+        await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
 
         try
         {
@@ -35,10 +35,7 @@ public sealed class TickerCollector : BackgroundService
             {
                 logger.LogInformation("Background service iteration.");
 
-                var processTask = Process(pairsBybitGate, minProfitPercentage: 5m, budget: 100m, stoppingToken);
-                var delayTask = Task.Delay(delay: TimeSpan.FromSeconds(5), stoppingToken);
-
-                await Task.WhenAll(processTask, delayTask);
+                await Process(pairsBybitGate, minProfitPercentage: 5m, budget: 100m, stoppingToken);
             }
         }
         catch (TaskCanceledException)
@@ -59,14 +56,7 @@ public sealed class TickerCollector : BackgroundService
             var bybitTicker = bybitTickers[i];
             var gateTicker = gateTickers.First(x => x.ComparisonName == bybitTicker.ComparisonName);
 
-            var bybitBid = decimal.Parse(bybitTicker.BestBid);
-            var bybitAsk = decimal.Parse(bybitTicker.BestAsk);
-
-            var gateBid = decimal.Parse(gateTicker.HighestBid);
-            var gateAsk = decimal.Parse(gateTicker.LowestAsk);
-
-            var percentageGateBybit = GetProfitPercentage(bybitBid, gateAsk);
-            var percentageBybitGate = GetProfitPercentage(gateBid, bybitAsk);
+            var (percentageGateBybit, percentageBybitGate) = GetProfitPercentages(bybitTicker, gateTicker);
 
             if (Math.Max(percentageBybitGate, percentageGateBybit) < minProfitPercentage)
                 continue;
@@ -74,52 +64,49 @@ public sealed class TickerCollector : BackgroundService
             var (orderBookBybitGate, orderBookGateBybit) = await GetOrderBooks(bybitTicker, gateTicker, cancellationToken);
             await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
 
-            IEnumerable<Order> asksPrint = null!;
-            IEnumerable<Order> bidsPrint = null!;
-            string pair = null!;
-            decimal profit = default!;
-
-            if (percentageBybitGate >= minProfitPercentage)
-            {
-                pair = bybitTicker.ComparisonName;
-                profit = orderBookBybitGate.CalculateProfit(budget);
-                asksPrint = orderBookBybitGate.Asks.Take(17).Reverse();
-                bidsPrint = orderBookBybitGate.Bids.Take(16);
-                var asks = string.Concat(asksPrint.Select(x => $"{x.Price}\t{x.Amount}\n"));
-                var bids = string.Concat(bidsPrint.Select(x => $"{x.Price}\t{x.Amount}\n"));
-
-                logger.LogWarning($"[{i}/{count}]\n" + "direction: bybit >> gate\npair: {Pair}\nprofit ≈ {Profit}\nasks:\n{Asks}\nbids:\n{Bids}\n", pair, profit, asks, bids);
-            }
-
-            if (percentageGateBybit >= minProfitPercentage)
-            {
-                pair = gateTicker.ComparisonName;
-                profit = orderBookGateBybit.CalculateProfit(budget);
-                asksPrint = orderBookGateBybit.Asks.Take(17).Reverse();
-                bidsPrint = orderBookGateBybit.Bids.Take(16);
-                var asks = string.Concat(asksPrint.Select(x => $"{x.Price}\t{x.Amount}\n"));
-                var bids = string.Concat(bidsPrint.Select(x => $"{x.Price}\t{x.Amount}\n"));
-
-                logger.LogWarning($"[{i}/{count}]\n" + "direction: gate >> bybit\npair: {Pair}\nprofit ≈ {Profit}\nasks:\n{Asks}\nbids:\n{Bids}\n", pair, profit, asks, bids);
-            }
-
-            //string docPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-
-            //using (StreamWriter outputFile = new(Path.Combine(docPath, "OrderBood.txt"), append: false))
-            //{
-            //    var ci = CultureInfo.CreateSpecificCulture("de-DE");
-
-            //    outputFile.WriteLine($"pair: {pair}\nprofit: {profit.ToString(ci)}\n");
-
-            //    foreach (var x in asksPrint)
-            //        outputFile.WriteLine($"{x.Price.ToString(ci)}\t{x.Amount.ToString(ci)}");
-
-            //    outputFile.WriteLine();
-
-            //    foreach (var x in bidsPrint)
-            //        outputFile.WriteLine($"{x.Price.ToString(ci)}\t{x.Amount.ToString(ci)}");
-            //}
+            LogPair(minProfitPercentage, budget, direction: "bybit >> gate", count, i, bybitTicker.ComparisonName, percentageBybitGate, orderBookBybitGate);
+            LogPair(minProfitPercentage, budget, direction: "gate >> bybit", count, i, gateTicker.ComparisonName, percentageGateBybit, orderBookGateBybit);
         }
+    }
+
+    private void LogPair(
+        decimal minProfitPercentage,
+        decimal budget,
+        string direction,
+        int count,
+        int i,
+        string pairName,
+        decimal percentageBybitGate,
+        OrderBook orderBook)
+    {
+        if (percentageBybitGate >= minProfitPercentage)
+        {
+            var profit = orderBook.CalculateProfit(budget);
+            var asksPrint = orderBook.Asks.Take(15).Reverse();
+            var bidsPrint = orderBook.Bids.Take(15);
+            var asks = string.Concat(asksPrint.Select(x => $"\t{x.Price}\t{x.Amount}\n"));
+            var bids = string.Concat(bidsPrint.Select(x => $"\t{x.Price}\t{x.Amount}\n"));
+
+            logger.LogWarning(
+                $"[{i}/{count}]\n\tdirection: {{Direction}}\n\tpair: {{Pair}}\n\tprofit ≈ {{Profit}}\n\tasks:\n{{Asks}}\n\tbids:\n{{Bids}}\n",
+                direction, pairName, profit, asks, bids);
+        }
+    }
+
+    private static (decimal, decimal) GetProfitPercentages(
+        Exchanges.Bybit.Contracts.Ticker bybitTicker,
+        Exchanges.Gate.Contracts.Ticker gateTicker)
+    {
+        var bybitBid = decimal.Parse(bybitTicker.BestBid);
+        var bybitAsk = decimal.Parse(bybitTicker.BestAsk);
+
+        var gateBid = decimal.Parse(gateTicker.HighestBid);
+        var gateAsk = decimal.Parse(gateTicker.LowestAsk);
+
+        var percentageBybitGate = GetProfitPercentage(gateBid, bybitAsk);
+        var percentageGateBybit = GetProfitPercentage(bybitBid, gateAsk);
+
+        return (percentageBybitGate, percentageGateBybit);
     }
 
     private async Task<(OrderBook, OrderBook)> GetOrderBooks(
