@@ -1,7 +1,10 @@
 using Refit;
+using System.Reflection;
 using Void.Application.Brains;
 using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Gate;
+using Void.Application.Exchanges.Mexc;
+using Void.Application.Infrastructure.EntryPoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +15,10 @@ builder.Services.AddRefitClient<IGateExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.gateio.ws/api/v4"));
 builder.Services.AddRefitClient<IBybitExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.bybit.com/spot/v3"));
+builder.Services.AddRefitClient<IMexcExchange>()
+    .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.mexc.com/api/v3"));
+
+builder.Services.AddAutoMapper(Assembly.GetAssembly(typeof(AutoMapperEntryPoint)));
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
