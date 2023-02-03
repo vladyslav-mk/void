@@ -56,7 +56,7 @@ public sealed class TickerCollector : BackgroundService
             var bybitTicker = bybitTickers[i];
             var gateTicker = gateTickers.First(x => x.ComparisonName == bybitTicker.ComparisonName);
 
-            var (percentageGateBybit, percentageBybitGate) = GetProfitPercentages(bybitTicker, gateTicker);
+            var (percentageBybitGate, percentageGateBybit) = GetProfitPercentages(bybitTicker, gateTicker);
 
             if (Math.Max(percentageBybitGate, percentageGateBybit) < minProfitPercentage)
                 continue;
