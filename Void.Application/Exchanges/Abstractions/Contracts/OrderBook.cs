@@ -1,4 +1,4 @@
-﻿namespace Void.Application.Brains;
+﻿namespace Void.Application.Exchanges.Abstractions.Contracts;
 
 public class OrderBook
 {
@@ -10,7 +10,7 @@ public class OrderBook
     {
         var amount = CalculateAffordableAmount(budget);
         var total = CalculateExpectedTotal(amount);
-        
+
         return total - budget;
     }
 
@@ -33,7 +33,7 @@ public class OrderBook
         bool isUnfinished;
         var last = Asks.AsEnumerable().GetEnumerator();
 
-        while ((isUnfinished = last.MoveNext()) && (cumulativeTotal + last.Current.Total) < budget)
+        while ((isUnfinished = last.MoveNext()) && cumulativeTotal + last.Current.Total < budget)
         {
             cumulativeAmount += last.Current.Amount;
             cumulativeTotal += last.Current.Total;
@@ -55,7 +55,7 @@ public class OrderBook
         bool isUnfinished;
         var last = Bids.AsEnumerable().GetEnumerator();
 
-        while ((isUnfinished = last.MoveNext()) && (cumulativeAmount + last.Current.Amount) < amount)
+        while ((isUnfinished = last.MoveNext()) && cumulativeAmount + last.Current.Amount < amount)
         {
             cumulativeAmount += last.Current.Amount;
             cumulativeTotal += last.Current.Total;
@@ -69,13 +69,4 @@ public class OrderBook
 
         return cumulativeTotal;
     }
-}
-
-public record Order
-{
-    public decimal Price { get; init; }
-
-    public decimal Amount { get; init; }
-
-    public decimal Total => Price * Amount;
 }

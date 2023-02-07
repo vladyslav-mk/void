@@ -4,5 +4,9 @@ namespace Void.Application.Exchanges.Abstractions;
 
 public interface IExchangeClient
 {
-    Task<Symbol[]> GetAllSymbols(CancellationToken cancellationToken = default);
+    Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default);
+
+    Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default);
+
+    Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default);
 }

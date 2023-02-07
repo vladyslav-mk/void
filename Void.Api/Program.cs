@@ -1,6 +1,7 @@
 using Refit;
 using System.Reflection;
 using Void.Application.Brains;
+using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Gate;
 using Void.Application.Exchanges.Mexc;
@@ -9,7 +10,14 @@ using Void.Application.Infrastructure.EntryPoints;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddHostedService<TickerCollector>();
+builder.Services.AddMemoryCache();
+
+builder.Services.AddHostedService<Collector>();
+builder.Services.Configure<CollectorOptions>(builder.Configuration.GetSection(nameof(CollectorOptions)));
+
+builder.Services.AddTransient<IExchangeClient, MexcClient>();
+builder.Services.AddTransient<IExchangeClient, GateClient>();
+builder.Services.AddTransient<IExchangeClient, BybitClient>();
 
 builder.Services.AddRefitClient<IGateExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.gateio.ws/api/v4"));

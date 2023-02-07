@@ -4,13 +4,19 @@ using Void.Application.Exchanges.Mexc.Contracts;
 
 namespace Void.Application.Exchanges.Mexc;
 
-public class MapperProfile : Profile
+public class MexcMapperProfile : Profile
 {
-	public MapperProfile()
+	public MexcMapperProfile()
 	{
 		CreateMap<MexcSymbol, Symbol>()
 			.ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Symbol))
 			.ForMember(dest => dest.Base, opt => opt.MapFrom(src => src.BaseAsset))
 			.ForMember(dest => dest.Quote, opt => opt.MapFrom(src => src.QuoteAsset));
-	}
+
+		CreateMap<MexcTicker, Ticker>()
+            .ForMember(dest => dest.BidPrice, opt => opt.MapFrom(src => decimal.Parse(src.BidPrice)))
+			.ForMember(dest => dest.AskPrice, opt => opt.MapFrom(src => decimal.Parse(src.AskPrice)));
+
+		CreateMap<MexcOrderBook, OrderBook>();
+    }
 }

@@ -1,4 +1,5 @@
 ﻿using Void.Application.Brains;
+using Void.Application.Exchanges.Abstractions.Contracts;
 
 namespace Void.Application.Tests.Brains;
 

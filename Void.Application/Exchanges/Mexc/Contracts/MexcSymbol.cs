@@ -2,11 +2,11 @@
 
 public record MexcSymbol()
 {
-    public string Symbol { get; init; } = default!;
+    public required string Symbol { get; init; }
 
-    public string BaseAsset { get; init; } = default!;
+    public required string BaseAsset { get; init; }
 
-    public string QuoteAsset { get; init; } = default!;
+    public required string QuoteAsset { get; init; }
 
-    public string[] OrderTypes { get; init; } = Array.Empty<string>();
+    public bool IsSpotTradingAllowed { get; init; }
 }
