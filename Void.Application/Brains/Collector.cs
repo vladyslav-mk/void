@@ -61,8 +61,8 @@ public sealed class Collector : BackgroundService
                         var symbol = fooTicker.Symbol;
                         var profit = orderBook.CalculateProfit(options.Budget).ToString("+0.00$;-0.00$");
                         var direction = isFooBar
-                            ? $"{barClientName} >> {fooClientName}"
-                            : $"{fooClientName} >> {barClientName}";
+                            ? $"{fooClientName} >> {barClientName}"
+                            : $"{barClientName} >> {fooClientName}";
 
                         logger.LogWarning("{Budget} | {Direction} => {Symbol} ≈ {Profit}\n", budget, direction, symbol, profit);
                     }
