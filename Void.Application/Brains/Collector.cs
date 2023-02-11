@@ -3,19 +3,18 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Void.Application.Exchanges.Abstractions;
-using Void.Application.Exchanges.Abstractions.Contracts;
 
 namespace Void.Application.Brains;
 
 public sealed class Collector : BackgroundService
 {
     private readonly IServiceProvider serviceProvider;
-    private readonly CollectorOptions options;
+    private readonly ExchangeManagerOptions options;
     private readonly ILogger<Collector> logger;
 
     public Collector(
         IServiceProvider serviceProvider,
-        IOptions<CollectorOptions> options,
+        IOptions<ExchangeManagerOptions> options,
         ILogger<Collector> logger)
     {
         this.serviceProvider = serviceProvider;
@@ -37,34 +36,42 @@ public sealed class Collector : BackgroundService
                 {
                     var commonSymbols = await manager.GetCommonSymbols(stoppingToken);
                     var pairedTickers = await manager.GetPairedTickers(commonSymbols, stoppingToken);
-                    
-                    foreach (var (fooTicker, barTicker) in pairedTickers)
+
+                    foreach (var referral in manager.GetArbitrageReferrals(pairedTickers))
                     {
-                        var fooBarProfitPercentage = fooTicker.GetProfitPercentage(barTicker.BidPrice);
-                        var barFooProfitPercentage = barTicker.GetProfitPercentage(fooTicker.BidPrice);
-
-                        if (Math.Max(fooBarProfitPercentage, barFooProfitPercentage) < options.MinProfitPercentage)
-                            continue;
-
-                        var (fooClientOrderBook, barClientOrderBook) = await manager.GetOrderBooks(fooTicker.Symbol, stoppingToken);
-
-                        var isFooBar = fooBarProfitPercentage > options.MinProfitPercentage;
-
-                        var orderBook = isFooBar
-                            ? new OrderBook(barClientOrderBook.Bids, fooClientOrderBook.Asks)
-                            : new OrderBook(fooClientOrderBook.Bids, barClientOrderBook.Asks);
-
+                        var arbitrageBook = await manager.GetArbitrageBook(referral, stoppingToken);
+                        
                         var fooClientName = manager.FooClient.GetType().Name.Replace("Client", string.Empty);
                         var barClientName = manager.BarClient.GetType().Name.Replace("Client", string.Empty);
 
-                        var budget = options.Budget.ToString("0.00$");
-                        var symbol = fooTicker.Symbol;
-                        var profit = orderBook.CalculateProfit(options.Budget).ToString("+0.00$;-0.00$");
-                        var direction = isFooBar
+                        var symbol = referral.Symbol;
+                        var budget = arbitrageBook.CalculateProfitableBudget();
+                        var profit = arbitrageBook.CalculateProfit(budget);
+                        var revenue = budget + profit;
+                        var resultPersentage = ((revenue - budget) / revenue) * 100;
+
+                        if (resultPersentage < options.MinProfitPercentage)
+                            continue;
+
+                        var percentage = referral.ProfitPercentage;
+                        var direction = referral.FromFooToBar
                             ? $"{fooClientName} >> {barClientName}"
                             : $"{barClientName} >> {fooClientName}";
 
-                        logger.LogWarning("{Budget} | {Direction} => {Symbol} ≈ {Profit}\n", budget, direction, symbol, profit);
+                        var bids = string.Concat(arbitrageBook.Bids.Take(5).Select(x => $"\t{x.Price:0.00000000}$ - {x.Amount:0.########}\n"));
+                        var asks = string.Concat(arbitrageBook.Asks.Take(5).Reverse().Select(x => $"\t{x.Price:0.00000000}$ - {x.Amount:0.########}\n"));
+
+                        var output =
+                            $"{budget:0.00$} | " +
+                            $"{direction} => {symbol} ≈ {profit:+0.00$;-0.00$} " +
+                            $"({percentage:+0.00;-0.00}% => {resultPersentage:+0.00;-0.00}%)\n\n" +
+                            $"\tasks:\n{asks}\n" +
+                            $"\tbids:\n{bids}\n";
+
+                        logger.LogWarning(output);
+
+                        var filePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDoc‌​uments), "result.txt");
+                        await File.WriteAllTextAsync(filePath, output, stoppingToken);
                     }
                 }
             }
@@ -87,7 +94,7 @@ public sealed class Collector : BackgroundService
         {
             for (int j = i + 1; j < exchangeClients.Count(); j++)
             {
-                yield return new(exchangeClients.ElementAt(i), exchangeClients.ElementAt(j));
+                yield return new(exchangeClients.ElementAt(i), exchangeClients.ElementAt(j), options);
             }
         }
     }

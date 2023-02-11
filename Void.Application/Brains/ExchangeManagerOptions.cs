@@ -1,8 +1,8 @@
 ﻿namespace Void.Application.Brains;
 
-public record CollectorOptions
+public record ExchangeManagerOptions
 {
     public decimal MinProfitPercentage { get; init; }
 
-    public decimal Budget { get; set; }
+    public decimal MaxProfitPercentage { get; init; }
 }

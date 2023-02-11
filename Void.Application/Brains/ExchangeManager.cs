@@ -1,18 +1,22 @@
 ﻿using Void.Application.Exchanges.Abstractions;
-using Void.Application.Exchanges.Abstractions.Contracts;
+using Void.Application.Exchanges.Abstractions.Models;
 
 namespace Void.Application.Brains;
 
 public class ExchangeManager
 {
+    private readonly ExchangeManagerOptions options;
+
     public IExchangeClient FooClient { get; init; }
 
     public IExchangeClient BarClient { get; init; }
 
-    public ExchangeManager(IExchangeClient fooClient, IExchangeClient barClient)
+    public ExchangeManager(IExchangeClient fooClient, IExchangeClient barClient, ExchangeManagerOptions options)
 	{
         FooClient = fooClient;
         BarClient = barClient;
+        
+        this.options = options;
     }
 
     public async Task<HashSet<string>> GetCommonSymbols(CancellationToken cancellationToken = default)
@@ -41,13 +45,36 @@ public class ExchangeManager
         return fooClientTickers.Zip(barClientTickers);
     }
 
-    public async Task<(OrderBook FooBook, OrderBook BarBook)> GetOrderBooks(
-        string symbol, CancellationToken cancellationToken = default)
+    public IEnumerable<ArbitrageReferral> GetArbitrageReferrals(IEnumerable<(Ticker Foo, Ticker Bar)> pairedTickers)
     {
-        var fooClientOrderBookTask = FooClient.GetOrderBook(symbol, cancellationToken);
-        var barClientOrderBookTask = BarClient.GetOrderBook(symbol, cancellationToken);
+        foreach (var (fooTicker, barTicker) in pairedTickers)
+        {
+            var fooBarProfitPercentage = fooTicker.GetProfitPercentage(barTicker.BidPrice);
+            var barFooProfitPercentage = barTicker.GetProfitPercentage(fooTicker.BidPrice);
+
+            if (fooBarProfitPercentage > barFooProfitPercentage
+                && fooBarProfitPercentage >= options.MinProfitPercentage
+                && fooBarProfitPercentage <= options.MaxProfitPercentage)
+                yield return new ArbitrageReferral(fooTicker.Symbol, fromFooToBar: true, fooBarProfitPercentage);
+
+            if (barFooProfitPercentage > fooBarProfitPercentage
+                && barFooProfitPercentage >= options.MinProfitPercentage
+                && barFooProfitPercentage <= options.MaxProfitPercentage)
+                yield return new ArbitrageReferral(barTicker.Symbol, fromFooToBar: false, barFooProfitPercentage);
+        }
+    }
+
+    public async Task<ArbitrageBook> GetArbitrageBook(
+        ArbitrageReferral referral, CancellationToken cancellationToken = default)
+    {
+        var fooClientOrderBookTask = FooClient.GetOrderBook(referral.Symbol, cancellationToken);
+        var barClientOrderBookTask = BarClient.GetOrderBook(referral.Symbol, cancellationToken);
 
         await Task.WhenAll(fooClientOrderBookTask, barClientOrderBookTask);
-        return (await fooClientOrderBookTask, await barClientOrderBookTask);
+        var (fooClientOrderBook, barClientOrderBook) = (await fooClientOrderBookTask, await barClientOrderBookTask);
+
+        return referral.FromFooToBar
+            ? new ArbitrageBook(barClientOrderBook.Bids, fooClientOrderBook.Asks)
+            : new ArbitrageBook(fooClientOrderBook.Bids, barClientOrderBook.Asks);
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace Void.Application.Exchanges.Abstractions.Contracts;
+﻿namespace Void.Application.Exchanges.Abstractions.Models;
 
 public record Order
 {

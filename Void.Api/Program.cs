@@ -5,7 +5,7 @@ using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Gate;
 using Void.Application.Exchanges.Mexc;
-using Void.Application.Infrastructure.EntryPoints;
+using Void.Application.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,7 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMemoryCache();
 
 builder.Services.AddHostedService<Collector>();
-builder.Services.Configure<CollectorOptions>(builder.Configuration.GetSection(nameof(CollectorOptions)));
+builder.Services.Configure<ExchangeManagerOptions>(builder.Configuration.GetSection(nameof(ExchangeManagerOptions)));
 
 builder.Services.AddTransient<IExchangeClient, MexcClient>();
 builder.Services.AddTransient<IExchangeClient, GateClient>();

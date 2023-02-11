@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.Extensions.Caching.Memory;
 using Void.Application.Exchanges.Abstractions;
-using Void.Application.Exchanges.Abstractions.Contracts;
+using Void.Application.Exchanges.Abstractions.Models;
 
 namespace Void.Application.Exchanges.Gate;
 

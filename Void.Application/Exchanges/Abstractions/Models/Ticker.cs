@@ -1,4 +1,4 @@
-﻿namespace Void.Application.Exchanges.Abstractions.Contracts;
+﻿namespace Void.Application.Exchanges.Abstractions.Models;
 
 public record Ticker
 {
@@ -13,6 +13,6 @@ public record Ticker
         if (AskPrice is decimal.Zero)
             return decimal.Zero;
 
-        return (bidPrice * 100m / AskPrice) - 100m;
+        return bidPrice * 100m / AskPrice - 100m;
     }
 }

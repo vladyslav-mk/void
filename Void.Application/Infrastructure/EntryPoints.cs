@@ -1,4 +1,4 @@
-﻿namespace Void.Application.Infrastructure.EntryPoints
+﻿namespace Void.Application.Infrastructure
 {
     public record AutoMapperEntryPoint;
 }

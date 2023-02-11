@@ -1,9 +1,9 @@
 ﻿using Void.Application.Brains;
-using Void.Application.Exchanges.Abstractions.Contracts;
+using Void.Application.Exchanges.Abstractions.Models;
 
 namespace Void.Application.Tests.Brains;
 
-public class OrderBookTests
+public class ArbitrageBookTests
 {
     private sealed class CalculateAffordableAmountTestData : TheoryData<IEnumerable<Order>, decimal, decimal>
     {
@@ -32,10 +32,10 @@ public class OrderBookTests
     public void CalculateAffordableAmount_Success(IEnumerable<Order> orders, decimal budget, decimal expected)
     {
         // Arrange
-        var orderBook = new OrderBook(bids: Array.Empty<Order>(), asks: orders);
+        var arbitrageBook = new ArbitrageBook(Array.Empty<Order>(), orders);
 
         // Act
-        var affordableAmount = orderBook.CalculateAffordableAmount(budget);
+        var affordableAmount = arbitrageBook.CalculateAffordableAmount(budget);
 
         // Assert
         Assert.Equal(expected, affordableAmount, precision: 6);
@@ -70,10 +70,10 @@ public class OrderBookTests
     public void CalculateExpectedTotal_Success(IEnumerable<Order> orders, decimal amount, decimal expected)
     {
         // Arrange
-        var orderBook = new OrderBook(bids: orders, asks: Array.Empty<Order>());
+        var arbitrageBook = new ArbitrageBook(orders, Array.Empty<Order>());
 
         // Act
-        var expectedTotal = orderBook.CalculateExpectedTotal(amount);
+        var expectedTotal = arbitrageBook.CalculateExpectedTotal(amount);
 
         // Assert
         Assert.Equal(expected, expectedTotal, precision: 6);
@@ -93,12 +93,61 @@ public class OrderBookTests
         IEnumerable<Order> bids, IEnumerable<Order> asks, decimal budget, decimal expected)
     {
         // Arrange
-        var orderBook = new OrderBook(bids, asks);
+        var arbitrageBook = new ArbitrageBook(bids, asks);
 
         // Act
-        var propfit = orderBook.CalculateProfit(budget);
+        var profit = arbitrageBook.CalculateProfit(budget);
 
         // Assert
-        Assert.Equal(expected, propfit, precision: 6);
+        Assert.Equal(expected, profit, precision: 6);
+    }
+
+    private sealed class CalculateProfitableBudgetTestData : TheoryData<IEnumerable<Order>, IEnumerable<Order>, decimal>
+    {
+        public static IEnumerable<Order> Bids => new[]
+        {
+            new Order { Price = 0.009554m, Amount = 118m },
+            new Order { Price = 0.009529m, Amount = 12424m },
+            new Order { Price = 0.009520m, Amount = 1033m },
+            new Order { Price = 0.009511m, Amount = 42055m },
+            new Order { Price = 0.009510m, Amount = 116114m },
+            new Order { Price = 0.009507m, Amount = 81712m },
+            new Order { Price = 0.009506m, Amount = 47982m },
+            new Order { Price = 0.008505m, Amount = 129851m },
+        };
+
+        public static IEnumerable<Order> Asks => new[]
+        {
+            new Order { Price = 0.008586m, Amount = 19017m },
+            new Order { Price = 0.008588m, Amount = 17466m },
+            new Order { Price = 0.008590m, Amount = 71271m },
+            new Order { Price = 0.008594m, Amount = 1383m },
+            new Order { Price = 0.008598m, Amount = 18181m },
+            new Order { Price = 0.008599m, Amount = 14144m },
+            new Order { Price = 0.008600m, Amount = 999m },
+            new Order { Price = 0.008601m, Amount = 93261m },
+            new Order { Price = 0.008602m, Amount = 5371m },
+            new Order { Price = 0.008603m, Amount = 188649m },
+        };
+
+        public CalculateProfitableBudgetTestData()
+        {
+            Add(Bids, Asks, 2591.404494m);
+        }
+    }
+
+    [Theory]
+    [ClassData(typeof(CalculateProfitableBudgetTestData))]
+    public void CalculateProfitableBudget_Success(
+        IEnumerable<Order> bids, IEnumerable<Order> asks, decimal expected)
+    {
+        // Arrange
+        var orderBook = new ArbitrageBook(bids, asks);
+
+        // Act
+        var budget = orderBook.CalculateProfitableBudget();
+
+        // Assert
+        Assert.Equal(expected, budget, precision: 6);
     }
 }
