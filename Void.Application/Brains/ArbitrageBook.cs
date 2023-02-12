@@ -81,7 +81,7 @@ public class ArbitrageBook
         var lastBid = Bids.AsEnumerable().GetEnumerator();
         decimal bidCumulativeAmount = decimal.Zero, lastBidPrice = decimal.Zero;
 
-        while (lastBid.MoveNext() && lastBid.Current.Price > Asks.First().Price)
+        while (lastBid.MoveNext() && lastBid.Current.Price > Asks.FirstOrDefault()?.Price)
         {
             bidCumulativeAmount += lastBid.Current.Amount;
             lastBidPrice = lastBid.Current.Price;

@@ -6,6 +6,7 @@ using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Gate;
 using Void.Application.Exchanges.KuCoin;
 using Void.Application.Exchanges.Mexc;
+using Void.Application.Exchanges.XtCom;
 using Void.Application.Infrastructure.EntryPoints;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +21,7 @@ builder.Services.AddTransient<IExchangeClient, GateClient>();
 builder.Services.AddTransient<IExchangeClient, BybitClient>();
 builder.Services.AddTransient<IExchangeClient, MexcClient>();
 builder.Services.AddTransient<IExchangeClient, KuCoinClient>();
+builder.Services.AddTransient<IExchangeClient, XtComClient>();
 
 builder.Services.AddRefitClient<IGateExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.gateio.ws/api/v4"));
@@ -29,6 +31,8 @@ builder.Services.AddRefitClient<IMexcExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.mexc.com/api/v3"));
 builder.Services.AddRefitClient<IKuCoinExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.kucoin.com/api"));
+builder.Services.AddRefitClient<IXtComExchange>()
+    .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://sapi.xt.com/v4"));
 
 builder.Services.AddAutoMapper(Assembly.GetAssembly(typeof(AutoMapperEntryPoint)));
 
