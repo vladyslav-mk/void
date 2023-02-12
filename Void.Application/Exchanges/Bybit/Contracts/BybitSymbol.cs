@@ -2,9 +2,9 @@
 
 public record BybitSymbol()
 {
-    public string Name { get; init; } = default!;
+    public required string Name { get; init; }
 
-    public string BaseCoin { get; init; } = default!;
+    public required string BaseCoin { get; init; }
 
-    public string QuoteCoin { get; init; } = default!;
+    public required string QuoteCoin { get; init; }
 }

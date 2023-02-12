@@ -8,5 +8,5 @@ public record MexcSymbol()
 
     public required string QuoteAsset { get; init; }
 
-    public bool IsSpotTradingAllowed { get; init; }
+    public required bool IsSpotTradingAllowed { get; init; }
 }

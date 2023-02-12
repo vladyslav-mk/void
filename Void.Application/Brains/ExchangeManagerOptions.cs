@@ -2,7 +2,7 @@
 
 public record ExchangeManagerOptions
 {
-    public decimal MinProfitPercentage { get; init; }
+    public required decimal MinProfitPercentage { get; init; }
 
-    public decimal MaxProfitPercentage { get; init; }
+    public required decimal MaxProfitPercentage { get; init; }
 }

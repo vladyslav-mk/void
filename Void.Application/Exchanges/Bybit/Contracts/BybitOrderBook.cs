@@ -2,7 +2,7 @@
 
 public record BybitOrderBook
 {
-    public string[][] Asks { get; init; } = default!;
+    public required string[][] Asks { get; init; }
 
-    public string[][] Bids { get; init; } = default!;
+    public required string[][] Bids { get; init; }
 }

@@ -2,7 +2,7 @@
 
 public record GateOrderBook
 {
-    public IEnumerable<IEnumerable<string>> Bids { get; init; } = Array.Empty<string[]>();
+    public required IEnumerable<IEnumerable<string>> Bids { get; init; }
 
-    public IEnumerable<IEnumerable<string>> Asks { get; init; } = Array.Empty<string[]>();
+    public required IEnumerable<IEnumerable<string>> Asks { get; init; }
 }

@@ -2,5 +2,5 @@
 
 public record BybitTickerList
 {
-    public BybitTicker[] List { get; init; } = default!;
+    public required BybitTicker[] List { get; init; }
 }

@@ -2,5 +2,5 @@
 
 public record BybitSymbolList
 {
-    public BybitSymbol[] List { get; init; } = default!;
+    public required BybitSymbol[] List { get; init; }
 }

@@ -2,5 +2,5 @@
 
 public record BybitWrapper<T> where T : class
 {
-    public T Result { get; init; } = default!;
+    public required T Result { get; init; }
 }
