@@ -17,8 +17,8 @@ builder.Services.AddHostedService<Collector>();
 builder.Services.Configure<ExchangeManagerOptions>(builder.Configuration.GetSection(nameof(ExchangeManagerOptions)));
 
 builder.Services.AddTransient<IExchangeClient, GateClient>();
-//builder.Services.AddTransient<IExchangeClient, BybitClient>();
-//builder.Services.AddTransient<IExchangeClient, MexcClient>();
+builder.Services.AddTransient<IExchangeClient, BybitClient>();
+builder.Services.AddTransient<IExchangeClient, MexcClient>();
 builder.Services.AddTransient<IExchangeClient, KuCoinClient>();
 
 builder.Services.AddRefitClient<IGateExchange>()
