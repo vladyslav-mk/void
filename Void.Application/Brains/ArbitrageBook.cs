@@ -21,6 +21,17 @@ public class ArbitrageBook
         return total - budget;
     }
 
+    public decimal CalculateActualProfitPercentage(decimal budget)
+    {
+        var profit = CalculateProfit(budget);
+        var revenue = budget + profit;
+
+        if (revenue is decimal.Zero)
+            return decimal.Zero;
+        
+        return (revenue - budget) / revenue * 100;
+    }
+
     public decimal CalculateAffordableAmount(decimal budget)
     {
         decimal cumulativeAmount = decimal.Zero, cumulativeTotal = decimal.Zero;

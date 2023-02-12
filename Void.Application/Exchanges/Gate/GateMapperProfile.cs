@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using System.Globalization;
 using Void.Application.Exchanges.Abstractions.Models;
 using Void.Application.Exchanges.Gate.Contracts;
 
@@ -16,12 +15,8 @@ public class GateMapperProfile : Profile
 
 		CreateMap<GateTicker, Ticker>()
 			.ForMember(dest => dest.Symbol, opt => opt.MapFrom(src => src.CurrencyPair.Replace("_", string.Empty)))
-			.ForMember(
-                dest => dest.BidPrice, opt => opt.MapFrom(
-                    src => string.IsNullOrEmpty(src.HighestBid) ? decimal.Zero : decimal.Parse(src.HighestBid, CultureInfo.InvariantCulture)))
-			.ForMember(
-                dest => dest.AskPrice, opt => opt.MapFrom(
-                    src => string.IsNullOrEmpty(src.LowestAsk) ? decimal.Zero : decimal.Parse(src.LowestAsk, CultureInfo.InvariantCulture)));
+			.ForMember(dest => dest.BidPrice, opt => opt.MapFrom(src => src.HighestBid))
+			.ForMember(dest => dest.AskPrice, opt => opt.MapFrom(src => src.LowestAsk));
 
 		CreateMap<GateOrderBook, OrderBook>();
     }

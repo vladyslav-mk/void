@@ -2,7 +2,7 @@
 
 public record BybitOrderBook
 {
-    public required string[][] Asks { get; init; }
+    public required IEnumerable<IEnumerable<string>> Bids { get; init; }
 
-    public required string[][] Bids { get; init; }
+    public required IEnumerable<IEnumerable<string>> Asks { get; init; }
 }

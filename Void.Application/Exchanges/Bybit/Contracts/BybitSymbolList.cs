@@ -2,5 +2,5 @@
 
 public record BybitSymbolList
 {
-    public required BybitSymbol[] List { get; init; }
+    public required IEnumerable<BybitSymbol> List { get; init; }
 }

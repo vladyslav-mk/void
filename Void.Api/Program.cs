@@ -4,8 +4,9 @@ using Void.Application.Brains;
 using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Gate;
+using Void.Application.Exchanges.KuCoin;
 using Void.Application.Exchanges.Mexc;
-using Void.Application.Infrastructure;
+using Void.Application.Infrastructure.EntryPoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,9 +16,10 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHostedService<Collector>();
 builder.Services.Configure<ExchangeManagerOptions>(builder.Configuration.GetSection(nameof(ExchangeManagerOptions)));
 
-builder.Services.AddTransient<IExchangeClient, MexcClient>();
 builder.Services.AddTransient<IExchangeClient, GateClient>();
-builder.Services.AddTransient<IExchangeClient, BybitClient>();
+//builder.Services.AddTransient<IExchangeClient, BybitClient>();
+//builder.Services.AddTransient<IExchangeClient, MexcClient>();
+builder.Services.AddTransient<IExchangeClient, KuCoinClient>();
 
 builder.Services.AddRefitClient<IGateExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.gateio.ws/api/v4"));
@@ -25,6 +27,8 @@ builder.Services.AddRefitClient<IBybitExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.bybit.com/spot/v3"));
 builder.Services.AddRefitClient<IMexcExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.mexc.com/api/v3"));
+builder.Services.AddRefitClient<IKuCoinExchange>()
+    .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.kucoin.com/api"));
 
 builder.Services.AddAutoMapper(Assembly.GetAssembly(typeof(AutoMapperEntryPoint)));
 

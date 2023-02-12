@@ -37,20 +37,23 @@ public sealed class Collector : BackgroundService
                     var commonSymbols = await manager.GetCommonSymbols(stoppingToken);
                     var pairedTickers = await manager.GetPairedTickers(commonSymbols, stoppingToken);
 
+                    await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+
                     foreach (var referral in manager.GetArbitrageReferrals(pairedTickers))
                     {
                         var arbitrageBook = await manager.GetArbitrageBook(referral, stoppingToken);
-                        
+
+                        await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+
                         var fooClientName = manager.FooClient.GetType().Name.Replace("Client", string.Empty);
                         var barClientName = manager.BarClient.GetType().Name.Replace("Client", string.Empty);
 
                         var symbol = referral.Symbol;
                         var budget = arbitrageBook.CalculateProfitableBudget();
                         var profit = arbitrageBook.CalculateProfit(budget);
-                        var revenue = budget + profit;
-                        var resultPersentage = ((revenue - budget) / revenue) * 100;
+                        var actualProfitPersentage = arbitrageBook.CalculateActualProfitPercentage(budget);
 
-                        if (resultPersentage < options.MinProfitPercentage)
+                        if (actualProfitPersentage < options.MinProfitPercentage)
                             continue;
 
                         var percentage = referral.ProfitPercentage;
@@ -64,14 +67,11 @@ public sealed class Collector : BackgroundService
                         var output =
                             $"{budget:0.00$} | " +
                             $"{direction} => {symbol} ≈ {profit:+0.00$;-0.00$} " +
-                            $"({percentage:+0.00;-0.00}% => {resultPersentage:+0.00;-0.00}%)\n\n" +
+                            $"({percentage:+0.00;-0.00}% => {actualProfitPersentage:+0.00;-0.00}%)\n\n" +
                             $"\tasks:\n{asks}\n" +
                             $"\tbids:\n{bids}\n";
 
                         logger.LogWarning(output);
-
-                        var filePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDoc‌​uments), "result.txt");
-                        await File.WriteAllTextAsync(filePath, output, stoppingToken);
                     }
                 }
             }

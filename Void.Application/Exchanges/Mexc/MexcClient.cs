@@ -5,7 +5,7 @@ using Void.Application.Exchanges.Abstractions.Models;
 
 namespace Void.Application.Exchanges.Mexc;
 
-public class MexcClient : IExchangeClient
+public sealed class MexcClient : IExchangeClient
 {
     private readonly IMexcExchange exchange;
     private readonly IMemoryCache cache;
@@ -18,42 +18,43 @@ public class MexcClient : IExchangeClient
         this.mapper = mapper;
     }
 
-    public async Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default)
+    public Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default)
     {
-        var exchangeInfo = await cache.GetOrCreateAsync(nameof(MexcClient) + nameof(GetAllSymbols), async (entry) =>
+        const string key = nameof(MexcClient) + nameof(GetAllSymbols);
+
+        return cache.GetOrCreateAsync(key, async (cacheEntry) =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            cacheEntry.SetPriority(CacheItemPriority.NeverRemove);
 
-            entry.SetPriority(CacheItemPriority.NeverRemove);
-            return await exchange.GetExchangeInformation(cancellationToken);
-        });
-
-        return mapper.Map<IEnumerable<Symbol>>(exchangeInfo!.Symbols.Where(x => x.IsSpotTradingAllowed));
+            var response = await exchange.GetExchangeInformation(cancellationToken);
+            var arbitrageSymbols = response.Symbols.Where(x => x.IsSpotTradingAllowed);
+            return mapper.Map<IEnumerable<Symbol>>(arbitrageSymbols);
+        })!;
     }
 
-    public async Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default)
+    public Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default)
     {
-        var tickers = await cache.GetOrCreateAsync(nameof(MexcClient) + nameof(GetAllTickers), async (entry) =>
+        const string key = nameof(MexcClient) + nameof(GetAllTickers);
+
+        return cache.GetOrCreateAsync(key, async (cacheEntry) =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            cacheEntry.SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
 
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
-            return await exchange.GetSymbolOrderBookTicker(cancellationToken);
-        });
-
-        return mapper.Map<IEnumerable<Ticker>>(tickers);
+            var response = await exchange.GetSymbolOrderBookTicker(cancellationToken);
+            return mapper.Map<IEnumerable<Ticker>>(response);
+        })!;
     }
 
-    public async Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
+    public Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
     {
-        var orderBook = await cache.GetOrCreateAsync(nameof(MexcClient) + nameof(GetOrderBook) + symbol, async (entry) =>
+        const string key = nameof(MexcClient) + nameof(GetOrderBook);
+
+        return cache.GetOrCreateAsync(key + symbol, async (cacheEntry) =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            cacheEntry.SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
 
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
-            return await exchange.GetOrderBook(symbol, cancellationToken: cancellationToken);
-        });
-
-        return mapper.Map<OrderBook>(orderBook!);
+            var response = await exchange.GetOrderBook(symbol, limit: 20, cancellationToken);
+            return mapper.Map<OrderBook>(response);
+        })!;
     }
 }

@@ -2,5 +2,5 @@
 
 public record BybitTickerList
 {
-    public required BybitTicker[] List { get; init; }
+    public required IEnumerable<BybitTicker> List { get; init; }
 }

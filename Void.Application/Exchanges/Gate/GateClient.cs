@@ -5,12 +5,11 @@ using Void.Application.Exchanges.Abstractions.Models;
 
 namespace Void.Application.Exchanges.Gate;
 
-public class GateClient : IExchangeClient
+public sealed class GateClient : IExchangeClient
 {
     private readonly IGateExchange exchange;
     private readonly IMemoryCache cache;
     private readonly IMapper mapper;
-    private readonly Dictionary<string, string> symbolNameMappingTable = new();
 
     public GateClient(IGateExchange exchange, IMemoryCache cache, IMapper mapper)
     {
@@ -19,54 +18,50 @@ public class GateClient : IExchangeClient
         this.mapper = mapper;
     }
 
-    public async Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default)
+    public Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default)
     {
-        var currencyPairs = await cache.GetOrCreateAsync(nameof(GateClient) + nameof(GetAllSymbols), async (entry) =>
+        const string key = nameof(GateClient) + nameof(GetAllSymbols);
+
+        return cache.GetOrCreateAsync(key, async (cacheEntry) =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            cacheEntry.SetPriority(CacheItemPriority.NeverRemove);
 
-            entry.SetPriority(CacheItemPriority.NeverRemove);
-            return await exchange.GetAllCurrencyPairs(cancellationToken);
-        });
-
-        var symbols = new List<Symbol>();
-        foreach (var pair in currencyPairs!)
-        {
-            var symbol =  mapper.Map<Symbol>(pair);
-            symbols.Add(symbol);
-
-            if (symbolNameMappingTable.ContainsKey(symbol.Name))
-                continue;
-
-            symbolNameMappingTable[symbol.Name] = pair.Id;
-        }
-
-        return symbols;
+            var response = await exchange.GetAllCurrencyPairs(cancellationToken);
+            return mapper.Map<IEnumerable<Symbol>>(response);
+        })!;
     }
 
-    public async Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default)
+    public Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default)
     {
-        var tickers = await cache.GetOrCreateAsync(nameof(GateClient) + nameof(GetAllTickers), async (entry) =>
+        const string key = nameof(GateClient) + nameof(GetAllTickers);
+
+        return cache.GetOrCreateAsync(key, async (entry) =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            entry.SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
 
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
-            return await exchange.GetAllTickers(cancellationToken);
-        });
-
-        return mapper.Map<IEnumerable<Ticker>>(tickers);
+            var response = await exchange.GetAllTickers(cancellationToken);
+            return mapper.Map<IEnumerable<Ticker>>(response);
+        })!;
     }
 
-    public async Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
+    public Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
     {
-        var orderBook = await cache.GetOrCreateAsync(nameof(GateClient) + nameof(GetOrderBook) + symbol, async (entry) =>
+        const string key = nameof(GateClient) + nameof(GetOrderBook);
+
+        return cache.GetOrCreateAsync(key + symbol, async (cacheEntry) =>
         {
-            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            cacheEntry.SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
 
-            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
-            return await exchange.GetOrderBook(symbolNameMappingTable[symbol], cancellationToken: cancellationToken);
-        });
+            var originalSymbol = await GetOriginalSymbol(symbol, cancellationToken);
+            var response = await exchange.GetOrderBook(originalSymbol, limit: 20, cancellationToken);
+            return mapper.Map<OrderBook>(response);
+        })!;
+    }
 
-        return mapper.Map<OrderBook>(orderBook);
+    private async Task<string> GetOriginalSymbol(string symbol, CancellationToken cancellationToken = default)
+    {
+        var symbols = await GetAllSymbols(cancellationToken);
+        var originalSymbol = symbols.First(x => symbol.StartsWith(x.Base) && symbol.EndsWith(x.Quote));
+        return $"{originalSymbol.Base}_{originalSymbol.Quote}";
     }
 }
