@@ -1,0 +1,90 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Void.Application.Brains;
+using Void.Application.Exchanges.Abstractions;
+using Void.Application.Exchanges.Bybit;
+using Void.Application.Exchanges.Gate;
+using Void.Application.Exchanges.KuCoin;
+using Void.Application.Exchanges.Mexc;
+using Void.Application.Exchanges.XtCom;
+
+namespace Void.Api.Controllers
+{
+    [ApiController]
+    [Route("api/arbitrage")]
+    public class ArbitrageController : ControllerBase
+    {
+        private readonly IServiceProvider serviceProvider;
+
+        public ArbitrageController(IServiceProvider serviceProvider)
+        {
+            this.serviceProvider = serviceProvider;
+        }
+
+        [HttpGet("expected-total")]
+        [ProducesResponseType(typeof(decimal), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<decimal>> GetExpectedTotal(
+            string symbol, decimal amount, Exchange exchange, CancellationToken cancellationToken)
+        {
+            var arbitrageBook = await GetArbitrageBook(symbol, exchange, cancellationToken);
+
+            if (arbitrageBook is null)
+                return NotFound(symbol);
+
+            return Ok(arbitrageBook.CalculateExpectedTotal(amount));
+        }
+
+        [HttpGet("affordable-amount")]
+        [ProducesResponseType(typeof(decimal), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<decimal>> GetAffordableAmount(
+            string symbol, decimal budget, Exchange exchange, CancellationToken cancellationToken)
+        {
+            var arbitrageBook = await GetArbitrageBook(symbol, exchange, cancellationToken);
+
+            if (arbitrageBook is null)
+                return NotFound(symbol);
+
+            return Ok(arbitrageBook.CalculateAffordableAmount(budget));
+        }
+
+        private async Task<ArbitrageBook?> GetArbitrageBook(
+            string symbol, Exchange exchange, CancellationToken cancellationToken)
+        {
+            var client = GetExchangeClient(exchange);
+
+            var symbols = await client.GetAllSymbols(cancellationToken);
+            if (symbols.Any(x => x.Name == symbol))
+            {
+                var orderBook = await client.GetOrderBook(symbol, cancellationToken);
+                return new ArbitrageBook(orderBook.Bids, orderBook.Asks);
+            }
+            return null;
+        }
+
+        public enum Exchange
+        {
+            Bybit,
+            Gate,
+            Mexc,
+            KuCoin,
+            XtCom,
+        }
+
+        private IExchangeClient GetExchangeClient(Exchange exchange)
+        {
+            var clientType = exchange switch
+            {
+                Exchange.Bybit => typeof(BybitClient),
+                Exchange.Gate => typeof(GateClient),
+                Exchange.Mexc => typeof(MexcClient),
+                Exchange.KuCoin => typeof(KuCoinClient),
+                Exchange.XtCom => typeof(XtComClient),
+                _ => throw new NotImplementedException()
+            };
+
+            var services = serviceProvider.GetServices<IExchangeClient>();
+            return services.First(x => x.GetType() == clientType);
+        }
+    }
+}
