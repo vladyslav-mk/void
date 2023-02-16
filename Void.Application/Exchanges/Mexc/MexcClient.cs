@@ -18,20 +18,6 @@ public sealed class MexcClient : IExchangeClient
         this.mapper = mapper;
     }
 
-    public Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default)
-    {
-        const string key = nameof(MexcClient) + nameof(GetAllSymbols);
-
-        return cache.GetOrCreateAsync(key, async (cacheEntry) =>
-        {
-            cacheEntry.SetPriority(CacheItemPriority.NeverRemove);
-
-            var response = await exchange.GetExchangeInformation(cancellationToken);
-            var arbitrageSymbols = response.Symbols.Where(x => x.IsSpotTradingAllowed);
-            return mapper.Map<IEnumerable<Symbol>>(arbitrageSymbols);
-        })!;
-    }
-
     public Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default)
     {
         const string key = nameof(MexcClient) + nameof(GetAllTickers);
@@ -45,7 +31,7 @@ public sealed class MexcClient : IExchangeClient
         })!;
     }
 
-    public Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
+    public Task<OrderBook?> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
     {
         const string key = nameof(MexcClient) + nameof(GetOrderBook);
 
@@ -55,6 +41,6 @@ public sealed class MexcClient : IExchangeClient
 
             var response = await exchange.GetOrderBook(symbol, limit: 20, cancellationToken);
             return mapper.Map<OrderBook>(response);
-        })!;
+        });
     }
 }

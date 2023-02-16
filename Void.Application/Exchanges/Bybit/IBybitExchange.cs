@@ -5,9 +5,6 @@ namespace Void.Application.Exchanges.Bybit;
 
 public interface IBybitExchange
 {
-    [Get("/public/symbols")]
-    Task<BybitWrapper<BybitSymbolList>> GetAllSymbols(CancellationToken cancellationToken = default);
-
     [Get("/public/quote/ticker/24hr")]
     Task<BybitWrapper<BybitTickerList>> GetAllTickers(CancellationToken cancellationToken = default);
 

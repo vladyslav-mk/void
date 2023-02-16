@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Caching.Memory;
 using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.Abstractions.Models;
+using Void.Application.Exchanges.Gate.Contracts;
 
 namespace Void.Application.Exchanges.Gate;
 
@@ -18,19 +19,6 @@ public sealed class GateClient : IExchangeClient
         this.mapper = mapper;
     }
 
-    public Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default)
-    {
-        const string key = nameof(GateClient) + nameof(GetAllSymbols);
-
-        return cache.GetOrCreateAsync(key, async (cacheEntry) =>
-        {
-            cacheEntry.SetPriority(CacheItemPriority.NeverRemove);
-
-            var response = await exchange.GetAllCurrencyPairs(cancellationToken);
-            return mapper.Map<IEnumerable<Symbol>>(response);
-        })!;
-    }
-
     public Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default)
     {
         const string key = nameof(GateClient) + nameof(GetAllTickers);
@@ -44,7 +32,7 @@ public sealed class GateClient : IExchangeClient
         })!;
     }
 
-    public Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
+    public Task<OrderBook?> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
     {
         const string key = nameof(GateClient) + nameof(GetOrderBook);
 
@@ -53,15 +41,25 @@ public sealed class GateClient : IExchangeClient
             cacheEntry.SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
 
             var originalSymbol = await GetOriginalSymbol(symbol, cancellationToken);
-            var response = await exchange.GetOrderBook(originalSymbol, limit: 20, cancellationToken);
+            if (originalSymbol is null)
+                return null;
+
+            var response = await exchange.GetOrderBook(originalSymbol.Id, limit: 20, cancellationToken);
             return mapper.Map<OrderBook>(response);
-        })!;
+        });
     }
 
-    private async Task<string> GetOriginalSymbol(string symbol, CancellationToken cancellationToken = default)
+    private async Task<GateCurrencyPair?> GetOriginalSymbol(string symbol, CancellationToken cancellationToken = default)
     {
-        var symbols = await GetAllSymbols(cancellationToken);
-        var originalSymbol = symbols.First(x => symbol.StartsWith(x.Base) && symbol.EndsWith(x.Quote));
-        return $"{originalSymbol.Base}_{originalSymbol.Quote}";
+        const string key = nameof(GateClient) + nameof(GetOriginalSymbol);
+
+        var originalSymbols = await cache.GetOrCreateAsync(key, cacheEntry =>
+        {
+            cacheEntry.SetPriority(CacheItemPriority.NeverRemove);
+
+            return exchange.GetAllCurrencyPairs(cancellationToken);
+        });
+
+        return originalSymbols!.FirstOrDefault(x => $"{x.BaseCoin}{x.QuoteCoin}" == symbol);
     }
 }

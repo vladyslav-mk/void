@@ -8,11 +8,6 @@ public class MexcMapperProfile : Profile
 {
 	public MexcMapperProfile()
 	{
-		CreateMap<MexcSymbol, Symbol>()
-			.ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Symbol))
-			.ForMember(dest => dest.Base, opt => opt.MapFrom(src => src.BaseAsset))
-			.ForMember(dest => dest.Quote, opt => opt.MapFrom(src => src.QuoteAsset));
-
 		CreateMap<MexcTicker, Ticker>();
 
 		CreateMap<MexcOrderBook, OrderBook>();

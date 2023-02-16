@@ -19,19 +19,7 @@ public class ExchangeManager
         this.options = options;
     }
 
-    public async Task<HashSet<string>> GetCommonSymbols(CancellationToken cancellationToken = default)
-    {
-        var fooClientSymbolsTask = FooClient.GetAllSymbols(cancellationToken);
-        var barClientSymbolsTask = BarClient.GetAllSymbols(cancellationToken);
-
-        await Task.WhenAll(fooClientSymbolsTask, barClientSymbolsTask);
-        (var fooClientSymbols, var barClientSymbols) = (await fooClientSymbolsTask, await barClientSymbolsTask);
-
-        return new(fooClientSymbols.IntersectBy(barClientSymbols.Select(x => x.Name), x => x.Name).Select(x => x.Name));
-    }
-
-    public async Task<IEnumerable<(Ticker Foo, Ticker Bar)>> GetPairedTickers(
-        HashSet<string> commonSymbols, CancellationToken cancellationToken = default)
+    public async Task<IEnumerable<(Ticker Foo, Ticker Bar)>> GetPairedTickers(CancellationToken cancellationToken = default)
     {
         var fooClientTickersTask = FooClient.GetAllTickers(cancellationToken);
         var barClientTickersTask = BarClient.GetAllTickers(cancellationToken);
@@ -39,8 +27,8 @@ public class ExchangeManager
         await Task.WhenAll(fooClientTickersTask, barClientTickersTask);
         var (fooClientTickers, barClientTickers) = (await fooClientTickersTask, await barClientTickersTask);
 
-        fooClientTickers = fooClientTickers.Where(x => commonSymbols.Contains(x.Symbol)).OrderBy(x => x.Symbol);
-        barClientTickers = barClientTickers.Where(x => commonSymbols.Contains(x.Symbol)).OrderBy(x => x.Symbol);
+        fooClientTickers = fooClientTickers.IntersectBy(barClientTickers.Select(x => x.Symbol), x => x.Symbol).OrderBy(x => x.Symbol);
+        barClientTickers = barClientTickers.IntersectBy(fooClientTickers.Select(x => x.Symbol), x => x.Symbol).OrderBy(x => x.Symbol);
 
         return fooClientTickers.Zip(barClientTickers);
     }
@@ -64,7 +52,7 @@ public class ExchangeManager
         }
     }
 
-    public async Task<ArbitrageBook> GetArbitrageBook(
+    public async Task<ArbitrageBook?> GetArbitrageBook(
         ArbitrageReferral referral, CancellationToken cancellationToken = default)
     {
         var fooClientOrderBookTask = FooClient.GetOrderBook(referral.Symbol, cancellationToken);
@@ -72,6 +60,9 @@ public class ExchangeManager
 
         await Task.WhenAll(fooClientOrderBookTask, barClientOrderBookTask);
         var (fooClientOrderBook, barClientOrderBook) = (await fooClientOrderBookTask, await barClientOrderBookTask);
+
+        if (fooClientOrderBook is null || barClientOrderBook is null)
+            return null;
 
         return referral.FromFooToBar
             ? new ArbitrageBook(barClientOrderBook.Bids, fooClientOrderBook.Asks)

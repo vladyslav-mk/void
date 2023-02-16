@@ -17,19 +17,6 @@ public sealed class BybitClient : IExchangeClient
         this.cache = cache;
         this.mapper = mapper;
     }
-    
-    public Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default)
-    {
-        const string key = nameof(BybitClient) + nameof(GetAllSymbols);
-
-        return cache.GetOrCreateAsync(key, async (cacheEntry) =>
-        {
-            cacheEntry.SetPriority(CacheItemPriority.NeverRemove);
-
-            var response = await exchange.GetAllSymbols(cancellationToken);
-            return mapper.Map<IEnumerable<Symbol>>(response.Result.List);
-        })!;
-    }
 
     public Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default)
     {
@@ -44,7 +31,7 @@ public sealed class BybitClient : IExchangeClient
         })!;
     }
 
-    public Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
+    public Task<OrderBook?> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
     {
         const string key = nameof(BybitClient) + nameof(GetOrderBook);
 
@@ -54,6 +41,6 @@ public sealed class BybitClient : IExchangeClient
 
             var response = await exchange.GetOrderBook(symbol, cancellationToken);
             return mapper.Map<OrderBook>(response.Result);
-        })!;
+        });
     }
 }

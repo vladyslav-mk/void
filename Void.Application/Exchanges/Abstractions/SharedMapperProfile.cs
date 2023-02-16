@@ -9,7 +9,9 @@ public class SharedMapperProfile : Profile
 	public SharedMapperProfile()
     {
         CreateMap<string, decimal>()
-            .ConvertUsing(src => string.IsNullOrEmpty(src) ? decimal.Zero : decimal.Parse(src, CultureInfo.InvariantCulture));
+            .ConvertUsing(src => string.IsNullOrEmpty(src)
+                ? decimal.Zero
+                : decimal.Parse(src, NumberStyles.Float, CultureInfo.InvariantCulture));
 
         CreateMap<IEnumerable<string>, Order>()
             .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.ElementAt(0)))

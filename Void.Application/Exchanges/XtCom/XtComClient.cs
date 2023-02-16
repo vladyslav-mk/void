@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Caching.Memory;
 using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.Abstractions.Models;
+using Void.Application.Exchanges.XtCom.Contracts;
 
 namespace Void.Application.Exchanges.XtCom;
 
@@ -18,20 +19,6 @@ public sealed class XtComClient : IExchangeClient
         this.mapper = mapper;
     }
 
-    public Task<IEnumerable<Symbol>> GetAllSymbols(CancellationToken cancellationToken = default)
-    {
-        const string key = nameof(XtComClient) + nameof(GetAllSymbols);
-
-        return cache.GetOrCreateAsync(key, async (cacheEntry) =>
-        {
-            cacheEntry.SetPriority(CacheItemPriority.NeverRemove);
-
-            var response = await exchange.GetSymbolInformation(cancellationToken);
-            var symbols = response.Result.Symbols.Where(x => x.TradingEnabled);
-            return mapper.Map<IEnumerable<Symbol>>(symbols);
-        })!;
-    }
-
     public Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default)
     {
         const string key = nameof(XtComClient) + nameof(GetAllTickers);
@@ -45,7 +32,7 @@ public sealed class XtComClient : IExchangeClient
         })!;
     }
 
-    public Task<OrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
+    public Task<OrderBook?> GetOrderBook(string symbol, CancellationToken cancellationToken = default)
     {
         const string key = nameof(XtComClient) + nameof(GetOrderBook);
 
@@ -54,15 +41,26 @@ public sealed class XtComClient : IExchangeClient
             cacheEntry.SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
 
             var originalSymbol = await GetOriginalSymbol(symbol);
-            var response = await exchange.GetDepthData(originalSymbol, limit: 20, cancellationToken);
+            if (originalSymbol is null)
+                return null;
+
+            var response = await exchange.GetDepthData(originalSymbol.Symbol, limit: 20, cancellationToken);
             return mapper.Map<OrderBook>(response.Result);
-        })!;
+        });
     }
 
-    private async Task<string> GetOriginalSymbol(string symbol, CancellationToken cancellationToken = default)
+    private async Task<XtComSymbol?> GetOriginalSymbol(string symbol, CancellationToken cancellationToken = default)
     {
-        var symbols = await GetAllSymbols(cancellationToken);
-        var originalSymbol = symbols.First(x => symbol.StartsWith(x.Base) && symbol.EndsWith(x.Quote));
-        return $"{originalSymbol.Base}_{originalSymbol.Quote}".ToLower();
+        const string key = nameof(XtComClient) + nameof(GetOriginalSymbol);
+
+        var originalSymbols = await cache.GetOrCreateAsync(key, async (cacheEntry) =>
+        {
+            cacheEntry.SetPriority(CacheItemPriority.NeverRemove);
+
+            var response = await exchange.GetSymbolInformation(cancellationToken);
+            return response.Result.Symbols.Where(x => x.TradingEnabled);
+        })!;
+
+        return originalSymbols!.FirstOrDefault(x => $"{x.BaseCurrency}{x.QuoteCurrency}".ToUpper() == symbol);
     }
 }

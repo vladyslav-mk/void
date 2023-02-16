@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Void.Application.Brains;
 using Void.Application.Exchanges.Abstractions;
+using Void.Application.Exchanges.BitMart;
 using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Gate;
 using Void.Application.Exchanges.KuCoin;
@@ -53,21 +54,22 @@ namespace Void.Api.Controllers
         {
             var client = GetExchangeClient(exchange);
 
-            var symbols = await client.GetAllSymbols(cancellationToken);
-            if (symbols.Any(x => x.Name == symbol))
+            var symbols = await client.GetAllTickers(cancellationToken);
+            if (symbols.Any(x => x.Symbol == symbol))
             {
                 var orderBook = await client.GetOrderBook(symbol, cancellationToken);
-                return new ArbitrageBook(orderBook.Bids, orderBook.Asks);
+                return orderBook is not null ? new ArbitrageBook(orderBook.Bids, orderBook.Asks) : null;
             }
             return null;
         }
 
         public enum Exchange
         {
+            BitMart,
             Bybit,
             Gate,
-            Mexc,
             KuCoin,
+            Mexc,
             XtCom,
         }
 
@@ -75,10 +77,11 @@ namespace Void.Api.Controllers
         {
             var clientType = exchange switch
             {
+                Exchange.BitMart => typeof(BitMartClient),
                 Exchange.Bybit => typeof(BybitClient),
                 Exchange.Gate => typeof(GateClient),
-                Exchange.Mexc => typeof(MexcClient),
                 Exchange.KuCoin => typeof(KuCoinClient),
+                Exchange.Mexc => typeof(MexcClient),
                 Exchange.XtCom => typeof(XtComClient),
                 _ => throw new NotImplementedException()
             };

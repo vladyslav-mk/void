@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Text.RegularExpressions;
 using Void.Application.Exchanges.Abstractions;
 
 namespace Void.Application.Brains;
@@ -34,26 +35,32 @@ public sealed class Collector : BackgroundService
 
                 foreach (var manager in GetExchangeManagers())
                 {
-                    var commonSymbols = await manager.GetCommonSymbols(stoppingToken);
-                    var pairedTickers = await manager.GetPairedTickers(commonSymbols, stoppingToken);
+                    var pairedTickers = await manager.GetPairedTickers(stoppingToken);
 
                     await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
 
                     foreach (var referral in manager.GetArbitrageReferrals(pairedTickers))
                     {
+                        var symbol = referral.Symbol;
+                        var longsOrShortsRegex = new Regex("([0-9][L,S])");
+                        if (longsOrShortsRegex.IsMatch(symbol))
+                            continue;
+
                         var arbitrageBook = await manager.GetArbitrageBook(referral, stoppingToken);
+                        if (arbitrageBook is null)
+                            continue;
 
                         await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
 
                         var fooClientName = manager.FooClient.GetType().Name.Replace("Client", string.Empty);
                         var barClientName = manager.BarClient.GetType().Name.Replace("Client", string.Empty);
 
-                        var symbol = referral.Symbol;
                         var budget = arbitrageBook.CalculateProfitableBudget();
                         var profit = arbitrageBook.CalculateProfit(budget);
                         var actualProfitPersentage = arbitrageBook.CalculateActualProfitPercentage(budget);
 
-                        if (actualProfitPersentage < options.MinProfitPercentage)
+                        if (actualProfitPersentage < options.MinProfitPercentage
+                            || actualProfitPersentage > options.MaxProfitPercentage)
                             continue;
 
                         var percentage = referral.ProfitPercentage;

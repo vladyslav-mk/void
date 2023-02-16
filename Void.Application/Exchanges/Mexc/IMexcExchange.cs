@@ -5,9 +5,6 @@ namespace Void.Application.Exchanges.Mexc;
 
 public interface IMexcExchange
 {
-    [Get("/exchangeInfo")]
-    Task<MexcExchangeInfo> GetExchangeInformation(CancellationToken cancellationToken = default);
-
     [Get("/ticker/bookTicker")]
     Task<IEnumerable<MexcTicker>> GetSymbolOrderBookTicker(CancellationToken cancellationToken = default);
 
