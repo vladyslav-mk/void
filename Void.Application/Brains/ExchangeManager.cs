@@ -1,21 +1,25 @@
-﻿using Void.Application.Exchanges.Abstractions;
+﻿using Microsoft.Extensions.Options;
+using System.Text.RegularExpressions;
+using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.Abstractions.Models;
 
 namespace Void.Application.Brains;
 
 public class ExchangeManager
 {
-    private readonly ExchangeManagerOptions options;
+    private readonly IOptionsMonitor<ExchangeManagerOptions> options;
 
     public IExchangeClient FooClient { get; init; }
 
     public IExchangeClient BarClient { get; init; }
 
-    public ExchangeManager(IExchangeClient fooClient, IExchangeClient barClient, ExchangeManagerOptions options)
-	{
+    public ExchangeManager(
+        IExchangeClient fooClient,
+        IExchangeClient barClient,
+        IOptionsMonitor<ExchangeManagerOptions> options)
+    {
         FooClient = fooClient;
         BarClient = barClient;
-        
         this.options = options;
     }
 
@@ -37,18 +41,26 @@ public class ExchangeManager
     {
         foreach (var (fooTicker, barTicker) in pairedTickers)
         {
+            var symbol = fooTicker.Symbol;
+            
+            if (options.CurrentValue.ExcludedSymbols.Contains(symbol))
+                continue;
+
+            if (new Regex("([0-9][L,S])").IsMatch(symbol))
+                continue;
+
             var fooBarProfitPercentage = fooTicker.GetProfitPercentage(barTicker.BidPrice);
             var barFooProfitPercentage = barTicker.GetProfitPercentage(fooTicker.BidPrice);
 
             if (fooBarProfitPercentage > barFooProfitPercentage
-                && fooBarProfitPercentage >= options.MinProfitPercentage
-                && fooBarProfitPercentage <= options.MaxProfitPercentage)
-                yield return new ArbitrageReferral(fooTicker.Symbol, fromFooToBar: true, fooBarProfitPercentage);
+                && fooBarProfitPercentage >= options.CurrentValue.MinProfitPercentage
+                && fooBarProfitPercentage <= options.CurrentValue.MaxProfitPercentage)
+                yield return new ArbitrageReferral(symbol, fromFooToBar: true, fooBarProfitPercentage);
 
             if (barFooProfitPercentage > fooBarProfitPercentage
-                && barFooProfitPercentage >= options.MinProfitPercentage
-                && barFooProfitPercentage <= options.MaxProfitPercentage)
-                yield return new ArbitrageReferral(barTicker.Symbol, fromFooToBar: false, barFooProfitPercentage);
+                && barFooProfitPercentage >= options.CurrentValue.MinProfitPercentage
+                && barFooProfitPercentage <= options.CurrentValue.MaxProfitPercentage)
+                yield return new ArbitrageReferral(symbol, fromFooToBar: false, barFooProfitPercentage);
         }
     }
 
@@ -64,8 +76,18 @@ public class ExchangeManager
         if (fooClientOrderBook is null || barClientOrderBook is null)
             return null;
 
-        return referral.FromFooToBar
+        var arbitrageBook = referral.FromFooToBar
             ? new ArbitrageBook(barClientOrderBook.Bids, fooClientOrderBook.Asks)
             : new ArbitrageBook(fooClientOrderBook.Bids, barClientOrderBook.Asks);
+
+        var potentialProfitPercentage = arbitrageBook.CalculatePotentialProfitPercentage();
+
+        if (potentialProfitPercentage < options.CurrentValue.MinProfitPercentage)
+            return null;
+        
+        if (potentialProfitPercentage > options.CurrentValue.MaxProfitPercentage)
+            return null;
+
+        return arbitrageBook;
     }
 }

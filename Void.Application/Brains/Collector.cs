@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System.Text.RegularExpressions;
 using Void.Application.Exchanges.Abstractions;
 
 namespace Void.Application.Brains;
@@ -10,16 +9,13 @@ namespace Void.Application.Brains;
 public sealed class Collector : BackgroundService
 {
     private readonly IServiceProvider serviceProvider;
-    private readonly ExchangeManagerOptions options;
     private readonly ILogger<Collector> logger;
 
     public Collector(
         IServiceProvider serviceProvider,
-        IOptions<ExchangeManagerOptions> options,
         ILogger<Collector> logger)
     {
         this.serviceProvider = serviceProvider;
-        this.options = options.Value;
         this.logger = logger;
     }
 
@@ -41,11 +37,6 @@ public sealed class Collector : BackgroundService
 
                     foreach (var referral in manager.GetArbitrageReferrals(pairedTickers))
                     {
-                        var symbol = referral.Symbol;
-                        var longsOrShortsRegex = new Regex("([0-9][L,S])");
-                        if (longsOrShortsRegex.IsMatch(symbol))
-                            continue;
-
                         var arbitrageBook = await manager.GetArbitrageBook(referral, stoppingToken);
                         if (arbitrageBook is null)
                             continue;
@@ -55,14 +46,10 @@ public sealed class Collector : BackgroundService
                         var fooClientName = manager.FooClient.GetType().Name.Replace("Client", string.Empty);
                         var barClientName = manager.BarClient.GetType().Name.Replace("Client", string.Empty);
 
+                        var symbol = referral.Symbol;
                         var budget = arbitrageBook.CalculateProfitableBudget();
                         var profit = arbitrageBook.CalculateProfit(budget);
-                        var actualProfitPersentage = arbitrageBook.CalculateActualProfitPercentage(budget);
-
-                        if (actualProfitPersentage < options.MinProfitPercentage
-                            || actualProfitPersentage > options.MaxProfitPercentage)
-                            continue;
-
+                        var potentialProfitPercentage = arbitrageBook.CalculatePotentialProfitPercentage();
                         var percentage = referral.ProfitPercentage;
                         var direction = referral.FromFooToBar
                             ? $"{fooClientName} >> {barClientName}"
@@ -76,7 +63,7 @@ public sealed class Collector : BackgroundService
                             $"{direction} | " +
                             $"{budget:0.00$} = " +
                             $"{profit:+0.00$;-0.00$} " +
-                            $"({percentage:+0.00;-0.00}% => {actualProfitPersentage:+0.00;-0.00}%)\n\n" +
+                            $"({percentage:+0.00;-0.00}% => {potentialProfitPercentage:+0.00;-0.00}%)\n\n" +
                             $"\tasks:\n{asks}\n" +
                             $"\tbids:\n{bids}\n";
 
@@ -98,12 +85,13 @@ public sealed class Collector : BackgroundService
     private IEnumerable<ExchangeManager> GetExchangeManagers()
     {
         var exchangeClients = serviceProvider.GetServices<IExchangeClient>();
+        var options = serviceProvider.GetRequiredService<IOptionsMonitor<ExchangeManagerOptions>>();
 
         for (int i = 0; i < exchangeClients.Count() - 1; i++)
         {
             for (int j = i + 1; j < exchangeClients.Count(); j++)
             {
-                yield return new(exchangeClients.ElementAt(i), exchangeClients.ElementAt(j), options);
+                yield return new ExchangeManager(exchangeClients.ElementAt(i), exchangeClients.ElementAt(j), options);
             }
         }
     }

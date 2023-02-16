@@ -21,7 +21,7 @@ public class ArbitrageBook
         return total - budget;
     }
 
-    public decimal CalculateActualProfitPercentage(decimal budget)
+    public decimal CalculateProfitPercentage(decimal budget)
     {
         var profit = CalculateProfit(budget);
         var revenue = budget + profit;
@@ -74,6 +74,12 @@ public class ArbitrageBook
         }
 
         return cumulativeTotal;
+    }
+
+    public decimal CalculatePotentialProfitPercentage()
+    {
+        var budget = CalculateProfitableBudget();
+        return CalculateProfitPercentage(budget);
     }
 
     public decimal CalculateProfitableBudget()
