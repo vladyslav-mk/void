@@ -23,9 +23,9 @@ public sealed class GateClient : IExchangeClient
     {
         const string key = nameof(GateClient) + nameof(GetAllTickers);
 
-        return cache.GetOrCreateAsync(key, async (entry) =>
+        return cache.GetOrCreateAsync(key, async (cacheEntry) =>
         {
-            entry.SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
+            cacheEntry.SetAbsoluteExpiration(TimeSpan.FromSeconds(30));
 
             var response = await exchange.GetAllTickers(cancellationToken);
             return mapper.Map<IEnumerable<Ticker>>(response);

@@ -46,6 +46,9 @@ public class ExchangeManager
             if (options.CurrentValue.ExcludedSymbols.Contains(symbol))
                 continue;
 
+            if (!symbol.EndsWith("USDT"))
+                continue;
+
             if (new Regex("([0-9][L,S])").IsMatch(symbol))
                 continue;
 
