@@ -9,6 +9,7 @@ using Void.Application.Exchanges.DigiFinex;
 using Void.Application.Exchanges.Gate;
 using Void.Application.Exchanges.Hotbit;
 using Void.Application.Exchanges.Huobi;
+using Void.Application.Exchanges.Kraken;
 using Void.Application.Exchanges.KuCoin;
 using Void.Application.Exchanges.Mexc;
 using Void.Application.Exchanges.XtCom;
@@ -22,6 +23,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHostedService<Collector>();
 builder.Services.Configure<ExchangeManagerOptions>(builder.Configuration.GetSection(nameof(ExchangeManagerOptions)));
 
+builder.Services.AddTransient<IExchangeClient, KrakenClient>();
 builder.Services.AddTransient<IExchangeClient, BitMartClient>();
 builder.Services.AddTransient<IExchangeClient, BybitClient>();
 builder.Services.AddTransient<IExchangeClient, DigiFinexClient>();
@@ -50,6 +52,9 @@ builder.Services.AddRefitClient<IMexcExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.mexc.com/api/v3"));
 builder.Services.AddRefitClient<IXtComExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://sapi.xt.com/v4"));
+
+builder.Services.AddHttpClient<IKrakenExchange, KrakenExchange>()
+    .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.kraken.com"));
 
 builder.Services.AddAutoMapper(Assembly.GetAssembly(typeof(AutoMapperEntryPoint)));
 
