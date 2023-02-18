@@ -8,11 +8,6 @@ public class BitMartMapperProfile : Profile
 {
 	public BitMartMapperProfile()
 	{
-		CreateMap<BitMartSymbol, Symbol>()
-			.ForMember(dest => dest.Name, opt => opt.MapFrom(x => x.Symbol.Replace("_", string.Empty)))
-			.ForMember(dest => dest.Base, opt => opt.MapFrom(x => x.BaseCurrency))
-			.ForMember(dest => dest.Quote, opt => opt.MapFrom(x => x.QuoteCurrency));
-
 		CreateMap<BitMartTicker, Ticker>()
 			.ForMember(dest => dest.Symbol, opt => opt.MapFrom(x => x.Symbol.Replace("_", string.Empty)))
 			.ForMember(dest => dest.BidPrice, opt => opt.MapFrom(x => x.BestBid))

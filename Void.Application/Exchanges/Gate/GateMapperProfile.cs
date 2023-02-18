@@ -8,11 +8,6 @@ public class GateMapperProfile : Profile
 {
 	public GateMapperProfile()
 	{
-		CreateMap<GateCurrencyPair, Symbol>()
-			.ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Id.Replace("_", string.Empty)))
-			.ForMember(dest => dest.Base, opt => opt.MapFrom(src => src.BaseCoin))
-			.ForMember(dest => dest.Quote, opt => opt.MapFrom(src => src.QuoteCoin));
-
 		CreateMap<GateTicker, Ticker>()
 			.ForMember(dest => dest.Symbol, opt => opt.MapFrom(src => src.CurrencyPair.Replace("_", string.Empty)))
 			.ForMember(dest => dest.BidPrice, opt => opt.MapFrom(src => src.HighestBid))

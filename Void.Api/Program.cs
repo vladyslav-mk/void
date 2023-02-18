@@ -5,6 +5,7 @@ using Void.Application.Brains;
 using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.BitMart;
 using Void.Application.Exchanges.Bybit;
+using Void.Application.Exchanges.DigiFinex;
 using Void.Application.Exchanges.Gate;
 using Void.Application.Exchanges.Hotbit;
 using Void.Application.Exchanges.Huobi;
@@ -23,6 +24,7 @@ builder.Services.Configure<ExchangeManagerOptions>(builder.Configuration.GetSect
 
 builder.Services.AddTransient<IExchangeClient, BitMartClient>();
 builder.Services.AddTransient<IExchangeClient, BybitClient>();
+builder.Services.AddTransient<IExchangeClient, DigiFinexClient>();
 builder.Services.AddTransient<IExchangeClient, GateClient>();
 builder.Services.AddTransient<IExchangeClient, HotbitClient>();
 builder.Services.AddTransient<IExchangeClient, HuobiClient>();
@@ -34,6 +36,8 @@ builder.Services.AddRefitClient<IBitMartExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api-cloud.bitmart.com/spot/v1"));
 builder.Services.AddRefitClient<IBybitExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.bybit.com/spot/v3"));
+builder.Services.AddRefitClient<IDigiFinexExchange>()
+    .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://openapi.digifinex.com/v3"));
 builder.Services.AddRefitClient<IGateExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.gateio.ws/api/v4"));
 builder.Services.AddRefitClient<IHotbitExchange>()
