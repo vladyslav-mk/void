@@ -12,6 +12,7 @@ using Void.Application.Exchanges.Huobi;
 using Void.Application.Exchanges.Kraken;
 using Void.Application.Exchanges.KuCoin;
 using Void.Application.Exchanges.Mexc;
+using Void.Application.Exchanges.Okx;
 using Void.Application.Exchanges.XtCom;
 using Void.Application.Infrastructure.EntryPoints;
 
@@ -23,15 +24,16 @@ builder.Services.AddMemoryCache();
 builder.Services.AddHostedService<Collector>();
 builder.Services.Configure<ExchangeManagerOptions>(builder.Configuration.GetSection(nameof(ExchangeManagerOptions)));
 
-builder.Services.AddTransient<IExchangeClient, KrakenClient>();
 builder.Services.AddTransient<IExchangeClient, BitMartClient>();
 builder.Services.AddTransient<IExchangeClient, BybitClient>();
 builder.Services.AddTransient<IExchangeClient, DigiFinexClient>();
 builder.Services.AddTransient<IExchangeClient, GateClient>();
 builder.Services.AddTransient<IExchangeClient, HotbitClient>();
 builder.Services.AddTransient<IExchangeClient, HuobiClient>();
+builder.Services.AddTransient<IExchangeClient, KrakenClient>();
 builder.Services.AddTransient<IExchangeClient, KuCoinClient>();
 builder.Services.AddTransient<IExchangeClient, MexcClient>();
+builder.Services.AddTransient<IExchangeClient, OkxClient>();
 builder.Services.AddTransient<IExchangeClient, XtComClient>();
 
 builder.Services.AddRefitClient<IBitMartExchange>()
@@ -50,6 +52,8 @@ builder.Services.AddRefitClient<IKuCoinExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.kucoin.com/api"));
 builder.Services.AddRefitClient<IMexcExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.mexc.com/api/v3"));
+builder.Services.AddRefitClient<IOkxExchange>()
+    .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://www.okx.com/api/v5"));
 builder.Services.AddRefitClient<IXtComExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://sapi.xt.com/v4"));
 
