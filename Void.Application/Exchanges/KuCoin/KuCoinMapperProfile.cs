@@ -15,8 +15,8 @@ public class KuCoinMapperProfile : Profile
 
 		CreateMap<KuCoinTicker, Ticker>()
             .ForMember(dest => dest.Symbol, opt => opt.MapFrom(src => src.Symbol.Replace("-", string.Empty)))
-            .ForMember(dest => dest.BidPrice, opt => opt.MapFrom(src => src.Sell))
-            .ForMember(dest => dest.AskPrice, opt => opt.MapFrom(src => src.Buy));
+            .ForMember(dest => dest.BidPrice, opt => opt.MapFrom(src => src.Buy))
+            .ForMember(dest => dest.AskPrice, opt => opt.MapFrom(src => src.Sell));
 
 		CreateMap<KuCoinOrderBook, OrderBook>();
 	}

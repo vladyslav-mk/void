@@ -6,6 +6,7 @@ using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.BitMart;
 using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Gate;
+using Void.Application.Exchanges.Hotbit;
 using Void.Application.Exchanges.Huobi;
 using Void.Application.Exchanges.KuCoin;
 using Void.Application.Exchanges.Mexc;
@@ -23,6 +24,7 @@ builder.Services.Configure<ExchangeManagerOptions>(builder.Configuration.GetSect
 builder.Services.AddTransient<IExchangeClient, BitMartClient>();
 builder.Services.AddTransient<IExchangeClient, BybitClient>();
 builder.Services.AddTransient<IExchangeClient, GateClient>();
+builder.Services.AddTransient<IExchangeClient, HotbitClient>();
 builder.Services.AddTransient<IExchangeClient, HuobiClient>();
 builder.Services.AddTransient<IExchangeClient, KuCoinClient>();
 builder.Services.AddTransient<IExchangeClient, MexcClient>();
@@ -34,6 +36,8 @@ builder.Services.AddRefitClient<IBybitExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.bybit.com/spot/v3"));
 builder.Services.AddRefitClient<IGateExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.gateio.ws/api/v4"));
+builder.Services.AddRefitClient<IHotbitExchange>()
+    .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.hotbit.io/api/v1"));
 builder.Services.AddRefitClient<IHuobiExchange>()
     .ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.huobi.pro"));
 builder.Services.AddRefitClient<IKuCoinExchange>()
