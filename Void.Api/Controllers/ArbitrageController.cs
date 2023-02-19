@@ -3,9 +3,14 @@ using Void.Application.Brains;
 using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.BitMart;
 using Void.Application.Exchanges.Bybit;
+using Void.Application.Exchanges.DigiFinex;
 using Void.Application.Exchanges.Gate;
+using Void.Application.Exchanges.Hotbit;
+using Void.Application.Exchanges.Huobi;
+using Void.Application.Exchanges.Kraken;
 using Void.Application.Exchanges.KuCoin;
 using Void.Application.Exchanges.Mexc;
+using Void.Application.Exchanges.Okx;
 using Void.Application.Exchanges.XtCom;
 
 namespace Void.Api.Controllers
@@ -67,9 +72,14 @@ namespace Void.Api.Controllers
         {
             BitMart,
             Bybit,
+            DigiFinex,
             Gate,
+            Hotbit,
+            Huobi,
+            Kraken,
             KuCoin,
             Mexc,
+            Okx,
             XtCom,
         }
 
@@ -79,9 +89,14 @@ namespace Void.Api.Controllers
             {
                 Exchange.BitMart => typeof(BitMartClient),
                 Exchange.Bybit => typeof(BybitClient),
+                Exchange.DigiFinex => typeof(DigiFinexClient),
                 Exchange.Gate => typeof(GateClient),
+                Exchange.Hotbit => typeof(HotbitClient),
+                Exchange.Huobi => typeof(HuobiClient),
+                Exchange.Kraken => typeof(KrakenClient),
                 Exchange.KuCoin => typeof(KuCoinClient),
                 Exchange.Mexc => typeof(MexcClient),
+                Exchange.Okx => typeof(OkxClient),
                 Exchange.XtCom => typeof(XtComClient),
                 _ => throw new NotImplementedException()
             };
