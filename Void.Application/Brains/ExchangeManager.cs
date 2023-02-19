@@ -83,6 +83,11 @@ public class ExchangeManager
             ? new ArbitrageBook(barClientOrderBook.Bids, fooClientOrderBook.Asks)
             : new ArbitrageBook(fooClientOrderBook.Bids, barClientOrderBook.Asks);
 
+        var potentialProfit = arbitrageBook.CalculatePotentialProfit();
+
+        if (potentialProfit < options.CurrentValue.MinProfit)
+            return null;
+
         var potentialProfitPercentage = arbitrageBook.CalculatePotentialProfitPercentage();
 
         if (potentialProfitPercentage < options.CurrentValue.MinProfitPercentage)

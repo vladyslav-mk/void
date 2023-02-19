@@ -76,6 +76,12 @@ public class ArbitrageBook
         return cumulativeTotal;
     }
 
+    public decimal CalculatePotentialProfit()
+    {
+        var budget = CalculateProfitableBudget();
+        return CalculateProfit(budget);
+    }
+
     public decimal CalculatePotentialProfitPercentage()
     {
         var budget = CalculateProfitableBudget();
