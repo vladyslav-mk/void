@@ -2,6 +2,7 @@
 using Void.Application.Brains;
 using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.BitMart;
+using Void.Application.Exchanges.Bitrue;
 using Void.Application.Exchanges.Bybit;
 using Void.Application.Exchanges.Coinstore;
 using Void.Application.Exchanges.Gate;
@@ -71,6 +72,7 @@ namespace Void.Api.Controllers
         public enum Exchange
         {
             BitMart,
+            Bitrue,
             Bybit,
             Coinstore,
             Gate,
@@ -88,6 +90,7 @@ namespace Void.Api.Controllers
             var clientType = exchange switch
             {
                 Exchange.BitMart => typeof(BitMartClient),
+                Exchange.Bitrue => typeof(BitrueClient),
                 Exchange.Bybit => typeof(BybitClient),
                 Exchange.Coinstore => typeof(CoinstoreClient),
                 Exchange.Gate => typeof(GateClient),
