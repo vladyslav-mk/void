@@ -20,5 +20,9 @@ public class SharedMapperProfile : Profile
         CreateMap<IEnumerable<decimal>, Order>()
             .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.ElementAt(0)))
             .ForMember(dest => dest.Amount, opt => opt.MapFrom(src => src.ElementAt(1)));
+
+        CreateMap<IEnumerable<object>, Order>()
+            .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.ElementAt(0).ToString()))
+            .ForMember(dest => dest.Amount, opt => opt.MapFrom(src => src.ElementAt(1).ToString()));
     }
 }

@@ -3,6 +3,7 @@ using Void.Application.Brains;
 using Void.Application.Exchanges.Abstractions;
 using Void.Application.Exchanges.BitMart;
 using Void.Application.Exchanges.Bybit;
+using Void.Application.Exchanges.Coinstore;
 using Void.Application.Exchanges.Gate;
 using Void.Application.Exchanges.Hotbit;
 using Void.Application.Exchanges.Huobi;
@@ -71,6 +72,7 @@ namespace Void.Api.Controllers
         {
             BitMart,
             Bybit,
+            Coinstore,
             Gate,
             Hotbit,
             Huobi,
@@ -87,6 +89,7 @@ namespace Void.Api.Controllers
             {
                 Exchange.BitMart => typeof(BitMartClient),
                 Exchange.Bybit => typeof(BybitClient),
+                Exchange.Coinstore => typeof(CoinstoreClient),
                 Exchange.Gate => typeof(GateClient),
                 Exchange.Hotbit => typeof(HotbitClient),
                 Exchange.Huobi => typeof(HuobiClient),

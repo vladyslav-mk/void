@@ -13,10 +13,6 @@ public class KrakenMapperProfile : Profile
 			.ForMember(dest => dest.Symbol, opt => opt.MapFrom(src => src.Key))
 			.IncludeMembers(src => src.Value);
 
-        CreateMap<IEnumerable<object>, Order>()
-            .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.ElementAt(0).ToString()))
-            .ForMember(dest => dest.Amount, opt => opt.MapFrom(src => src.ElementAt(1).ToString()));
-
         CreateMap<KrakenOrderBook, OrderBook>();
     }
 }
