@@ -9,5 +9,5 @@ public interface ICoinstoreExchange
     Task<CoinstoreWrapper<IEnumerable<CoinstoreTicker>>> GetTickers(CancellationToken cancellationToken = default);
 
     [Get("/market/depth/{symbol}")]
-    Task<CoinstoreWrapper<CoinstoreOrderBook>> GetOrderBook(string symbol, int depth = 20, CancellationToken cancellationToken = default);
+    Task<CoinstoreWrapper<CoinstoreOrderBook>> GetOrderBook(string symbol, CancellationToken cancellationToken = default);
 }

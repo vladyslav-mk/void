@@ -2,7 +2,7 @@
 using System.Globalization;
 using Void.Application.Exchanges.Abstractions.Models;
 
-namespace Void.Application.Exchanges.Abstractions;
+namespace Void.Application.Infrastructure;
 
 public class SharedMapperProfile : Profile
 {

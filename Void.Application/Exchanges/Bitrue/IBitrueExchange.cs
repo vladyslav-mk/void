@@ -9,5 +9,5 @@ public interface IBitrueExchange
     Task<IEnumerable<BitrueTicker>> GetDailyTickerPriceChangeStatistics(CancellationToken cancellationToken = default);
 
     [Get("/depth")]
-    Task<BitrueOrderBook> GetOrderBook(string symbol, int limit = 100, CancellationToken cancellationToken = default);
+    Task<BitrueOrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default);
 }

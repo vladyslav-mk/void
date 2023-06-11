@@ -6,5 +6,5 @@ public interface IKrakenExchange
 {
     Task<KrakenWrapper<KrakenTicker>> GetTickerInformation(CancellationToken cancellationToken = default);
     
-    Task<KrakenWrapper<KrakenOrderBook>> GetOrderBook(string pair, int count = 100, CancellationToken cancellationToken = default);
+    Task<KrakenWrapper<KrakenOrderBook>> GetOrderBook(string pair, CancellationToken cancellationToken = default);
 }

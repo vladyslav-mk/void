@@ -12,5 +12,5 @@ public interface IGateExchange
     Task<IEnumerable<GateTicker>> GetAllTickers(CancellationToken cancellationToken = default);
 
     [Get("/spot/order_book")]
-    Task<GateOrderBook> GetOrderBook([AliasAs("currency_pair")] string currencyPair, [AliasAs("limit")] int limit = 20, CancellationToken cancellationToken = default);
+    Task<GateOrderBook> GetOrderBook([AliasAs("currency_pair")] string currencyPair, CancellationToken cancellationToken = default);
 }

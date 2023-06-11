@@ -6,7 +6,6 @@ namespace Void.Application.Brains;
 public class ArbitrageBook
 {
     public required IEnumerable<Order> Bids { get; init; }
-
     public required IEnumerable<Order> Asks { get; init; }
 
     [SetsRequiredMembers]

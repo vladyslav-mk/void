@@ -9,5 +9,5 @@ public interface IMexcExchange
     Task<IEnumerable<MexcTicker>> GetSymbolOrderBookTicker(CancellationToken cancellationToken = default);
 
     [Get("/depth")]
-    Task<MexcOrderBook> GetOrderBook(string symbol, int limit = 20, CancellationToken cancellationToken = default);
+    Task<MexcOrderBook> GetOrderBook(string symbol, CancellationToken cancellationToken = default);
 }

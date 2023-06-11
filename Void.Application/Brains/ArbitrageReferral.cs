@@ -5,9 +5,7 @@ namespace Void.Application.Brains;
 public record ArbitrageReferral
 {
     public required string Symbol { get; init; }
-
     public required bool FromFooToBar { get; init; }
-
     public required decimal ProfitPercentage { get; init; }
 
     [SetsRequiredMembers]

@@ -12,5 +12,5 @@ public interface IXtComExchange
     Task<XtComWrapper<IEnumerable<XtComTicker>>> GetTheBestPendingOrderTicker(CancellationToken cancellationToken = default);
 
     [Get("/public/depth")]
-    Task<XtComWrapper<XtComOrderBook>> GetDepthData(string symbol, int limit = 20, CancellationToken cancellationToken = default);
+    Task<XtComWrapper<XtComOrderBook>> GetDepthData(string symbol, CancellationToken cancellationToken = default);
 }

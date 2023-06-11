@@ -12,5 +12,5 @@ public interface IOkxExchange
     Task<OkxWrapper<IEnumerable<OkxTicker>>> GetTickers(string instType = "SPOT", CancellationToken cancellationToken = default);
 
     [Get("/market/books")]
-    Task<OkxWrapper<IEnumerable<OkxOrderBook>>> GetOrderBook(string instId, [AliasAs("sz")] int size = 1, CancellationToken cancellationToken = default);
+    Task<OkxWrapper<IEnumerable<OkxOrderBook>>> GetOrderBook(string instId, CancellationToken cancellationToken = default);
 }

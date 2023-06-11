@@ -2,9 +2,9 @@
 
 public record Symbol
 {
-    public string Name { get; init; } = default!;
+    public required string Name { get; init; }
+    public required string Base { get; init; }
+    public required string Quote { get; init; }
 
-    public string Base { get; init; } = default!;
-
-    public string Quote { get; init; } = default!;
+    public Symbol() {}
 }

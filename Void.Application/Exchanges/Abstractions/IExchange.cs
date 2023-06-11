@@ -2,9 +2,8 @@
 
 namespace Void.Application.Exchanges.Abstractions;
 
-public interface IExchangeClient
+public interface IExchange
 {
     Task<IEnumerable<Ticker>> GetAllTickers(CancellationToken cancellationToken = default);
-
     Task<OrderBook?> GetOrderBook(string symbol, CancellationToken cancellationToken = default);
 }

@@ -7,34 +7,32 @@ namespace Void.Application.Brains;
 
 public class ExchangeManager
 {
+    public IExchange FooExchange { get; init; }
+    public IExchange BarExchange { get; init; }
     private readonly IOptionsMonitor<ExchangeManagerOptions> options;
 
-    public IExchangeClient FooClient { get; init; }
-
-    public IExchangeClient BarClient { get; init; }
-
     public ExchangeManager(
-        IExchangeClient fooClient,
-        IExchangeClient barClient,
+        IExchange fooExchange,
+        IExchange barExchange,
         IOptionsMonitor<ExchangeManagerOptions> options)
     {
-        FooClient = fooClient;
-        BarClient = barClient;
+        FooExchange = fooExchange;
+        BarExchange = barExchange;
         this.options = options;
     }
 
     public async Task<IEnumerable<(Ticker Foo, Ticker Bar)>> GetPairedTickers(CancellationToken cancellationToken = default)
     {
-        var fooClientTickersTask = FooClient.GetAllTickers(cancellationToken);
-        var barClientTickersTask = BarClient.GetAllTickers(cancellationToken);
+        var fooExchangeTickersTask = FooExchange.GetAllTickers(cancellationToken);
+        var barExchangeTickersTask = BarExchange.GetAllTickers(cancellationToken);
 
-        await Task.WhenAll(fooClientTickersTask, barClientTickersTask);
-        var (fooClientTickers, barClientTickers) = (await fooClientTickersTask, await barClientTickersTask);
+        await Task.WhenAll(fooExchangeTickersTask, barExchangeTickersTask);
+        var (fooExchangeTickers, barExchangeTickers) = (await fooExchangeTickersTask, await barExchangeTickersTask);
 
-        fooClientTickers = fooClientTickers.IntersectBy(barClientTickers.Select(x => x.Symbol), x => x.Symbol).OrderBy(x => x.Symbol);
-        barClientTickers = barClientTickers.IntersectBy(fooClientTickers.Select(x => x.Symbol), x => x.Symbol).OrderBy(x => x.Symbol);
+        fooExchangeTickers = fooExchangeTickers.IntersectBy(barExchangeTickers.Select(x => x.Symbol), x => x.Symbol).OrderBy(x => x.Symbol);
+        barExchangeTickers = barExchangeTickers.IntersectBy(fooExchangeTickers.Select(x => x.Symbol), x => x.Symbol).OrderBy(x => x.Symbol);
 
-        return fooClientTickers.Zip(barClientTickers);
+        return fooExchangeTickers.Zip(barExchangeTickers);
     }
 
     public IEnumerable<ArbitrageReferral> GetArbitrageReferrals(IEnumerable<(Ticker Foo, Ticker Bar)> pairedTickers)
@@ -49,7 +47,7 @@ public class ExchangeManager
             if (!symbol.EndsWith("USDT"))
                 continue;
 
-            if (new Regex("([0-9][L,S])").IsMatch(symbol))
+            if (new Regex("([0-9][L,S])", RegexOptions.Compiled).IsMatch(symbol))
                 continue;
 
             var fooBarProfitPercentage = fooTicker.GetProfitPercentage(barTicker.BidPrice);
@@ -70,18 +68,18 @@ public class ExchangeManager
     public async Task<ArbitrageBook?> GetArbitrageBook(
         ArbitrageReferral referral, CancellationToken cancellationToken = default)
     {
-        var fooClientOrderBookTask = FooClient.GetOrderBook(referral.Symbol, cancellationToken);
-        var barClientOrderBookTask = BarClient.GetOrderBook(referral.Symbol, cancellationToken);
+        var fooExchangeOrderBookTask = FooExchange.GetOrderBook(referral.Symbol, cancellationToken);
+        var barExchangeOrderBookTask = BarExchange.GetOrderBook(referral.Symbol, cancellationToken);
 
-        await Task.WhenAll(fooClientOrderBookTask, barClientOrderBookTask);
-        var (fooClientOrderBook, barClientOrderBook) = (await fooClientOrderBookTask, await barClientOrderBookTask);
+        await Task.WhenAll(fooExchangeOrderBookTask, barExchangeOrderBookTask);
+        var (fooExchangeOrderBook, barExchangeOrderBook) = (await fooExchangeOrderBookTask, await barExchangeOrderBookTask);
 
-        if (fooClientOrderBook is null || barClientOrderBook is null)
+        if (fooExchangeOrderBook is null || barExchangeOrderBook is null)
             return null;
 
         var arbitrageBook = referral.FromFooToBar
-            ? new ArbitrageBook(barClientOrderBook.Bids, fooClientOrderBook.Asks)
-            : new ArbitrageBook(fooClientOrderBook.Bids, barClientOrderBook.Asks);
+            ? new ArbitrageBook(barExchangeOrderBook.Bids, fooExchangeOrderBook.Asks)
+            : new ArbitrageBook(fooExchangeOrderBook.Bids, barExchangeOrderBook.Asks);
 
         var potentialProfit = arbitrageBook.CalculatePotentialProfit();
 
