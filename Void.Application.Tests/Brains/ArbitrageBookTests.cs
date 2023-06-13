@@ -1,5 +1,5 @@
-﻿using Void.Application.Brains;
-using Void.Application.Exchanges.Abstractions.Models;
+﻿using Void.Application.Brains.Arbitrage.Models;
+using Void.Application.Exchanges.Models;
 
 namespace Void.Application.Tests.Brains;
 
@@ -11,9 +11,9 @@ public class ArbitrageBookTests
 
         public static IEnumerable<Order> Regular => new[]
         {
-            new Order { Price = 0.008586m, Amount = 19017m },
-            new Order { Price = 0.008588m, Amount = 17466m },
-            new Order { Price = 0.008590m, Amount = 71271m },
+            new Order(Price: 0.008586m, Amount: 19017m),
+            new Order(Price: 0.008588m, Amount: 17466m),
+            new Order(Price: 0.008590m, Amount: 71271m),
         };
 
         public CalculateAffordableAmountTestData()
@@ -47,11 +47,11 @@ public class ArbitrageBookTests
 
         public static IEnumerable<Order> Regular => new[]
         {
-            new Order { Price = 0.009554m, Amount = 118m },
-            new Order { Price = 0.009529m, Amount = 12424m },
-            new Order { Price = 0.009520m, Amount = 1033m },
-            new Order { Price = 0.009511m, Amount = 42055m },
-            new Order { Price = 0.009510m, Amount = 116114m },
+            new Order(Price: 0.009554m, Amount: 118m),
+            new Order(Price: 0.009529m, Amount: 12424m),
+            new Order(Price: 0.009520m, Amount: 1033m),
+            new Order(Price: 0.009511m, Amount: 42055m),
+            new Order(Price: 0.009510m, Amount: 116114m),
         };
 
         public CalculateExpectedTotalTestData()
@@ -106,28 +106,28 @@ public class ArbitrageBookTests
     {
         public static IEnumerable<Order> Bids => new[]
         {
-            new Order { Price = 0.009554m, Amount = 118m },
-            new Order { Price = 0.009529m, Amount = 12424m },
-            new Order { Price = 0.009520m, Amount = 1033m },
-            new Order { Price = 0.009511m, Amount = 42055m },
-            new Order { Price = 0.009510m, Amount = 116114m },
-            new Order { Price = 0.009507m, Amount = 81712m },
-            new Order { Price = 0.009506m, Amount = 47982m },
-            new Order { Price = 0.008505m, Amount = 129851m },
+            new Order(Price: 0.009554m, Amount: 118m),
+            new Order(Price: 0.009529m, Amount: 12424m),
+            new Order(Price: 0.009520m, Amount: 1033m),
+            new Order(Price: 0.009511m, Amount: 42055m),
+            new Order(Price: 0.009510m, Amount: 116114m),
+            new Order(Price: 0.009507m, Amount: 81712m),
+            new Order(Price: 0.009506m, Amount: 47982m),
+            new Order(Price: 0.008505m, Amount: 129851m),
         };
 
         public static IEnumerable<Order> Asks => new[]
         {
-            new Order { Price = 0.008586m, Amount = 19017m },
-            new Order { Price = 0.008588m, Amount = 17466m },
-            new Order { Price = 0.008590m, Amount = 71271m },
-            new Order { Price = 0.008594m, Amount = 1383m },
-            new Order { Price = 0.008598m, Amount = 18181m },
-            new Order { Price = 0.008599m, Amount = 14144m },
-            new Order { Price = 0.008600m, Amount = 999m },
-            new Order { Price = 0.008601m, Amount = 93261m },
-            new Order { Price = 0.008602m, Amount = 5371m },
-            new Order { Price = 0.008603m, Amount = 188649m },
+            new Order(Price: 0.008586m, Amount: 19017m),
+            new Order(Price: 0.008588m, Amount: 17466m),
+            new Order(Price: 0.008590m, Amount: 71271m),
+            new Order(Price: 0.008594m, Amount: 1383m),
+            new Order(Price: 0.008598m, Amount: 18181m),
+            new Order(Price: 0.008599m, Amount: 14144m),
+            new Order(Price: 0.008600m, Amount: 999m),
+            new Order(Price: 0.008601m, Amount: 93261m),
+            new Order(Price: 0.008602m, Amount: 5371m),
+            new Order(Price: 0.008603m, Amount: 188649m),
         };
 
         public CalculateProfitableBudgetTestData()

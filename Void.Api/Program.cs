@@ -1,6 +1,18 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
 using Void.Api.Extensions;
+using Void.Application.Brains.Arbitrage.Extensions;
+using Void.Application.Exchanges.Integrations.BitMart.Extensions;
+using Void.Application.Exchanges.Integrations.Bitrue.Extensions;
+using Void.Application.Exchanges.Integrations.Bybit.Extensions;
+using Void.Application.Exchanges.Integrations.Coinstore.Extensions;
+using Void.Application.Exchanges.Integrations.Gate.Extensions;
+using Void.Application.Exchanges.Integrations.Huobi.Extensions;
+using Void.Application.Exchanges.Integrations.Kraken.Extensions;
+using Void.Application.Exchanges.Integrations.KuCoin.Extensions;
+using Void.Application.Exchanges.Integrations.Mexc.Extensions;
+using Void.Application.Exchanges.Integrations.Okx.Extensions;
+using Void.Application.Exchanges.Integrations.XtCom.Extensions;
 using Void.Application.Infrastructure.EntryPoints;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,7 +20,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddMemoryCache();
 
-builder.Services.AddCollector(builder.Configuration);
+builder.Services.AddExchangeManagement(builder.Configuration);
+builder.Services.AddArbitrage();
 
 builder.Services.AddBitMartExchange();
 builder.Services.AddBitrueExchange();
@@ -33,11 +46,8 @@ builder.Services.AddSwaggerGen();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 

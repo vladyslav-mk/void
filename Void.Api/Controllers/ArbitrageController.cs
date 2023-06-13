@@ -1,42 +1,45 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Void.Api.Enumerations;
+using Void.Application.Brains.Arbitrage.Abstractions;
+using Void.Application.Brains.Enumerations;
 
-namespace Void.Api.Controllers
+namespace Void.Api.Controllers;
+
+[ApiController]
+[Route("api/arbitrage")]
+public class ArbitrageController : ControllerBase
 {
-    [ApiController]
-    [Route("api/arbitrage")]
-    public class ArbitrageController : ArbitrageControllerBase
+    private readonly IArbitrageBookRegistry arbitrageBookRegistry;
+
+    public ArbitrageController(IArbitrageBookRegistry arbitrageBookRegistry)
     {
-        public ArbitrageController(IServiceProvider serviceProvider) : base(serviceProvider)
-        {
-        }
+        this.arbitrageBookRegistry = arbitrageBookRegistry;
+    }
 
-        [HttpGet("expected-total")]
-        [ProducesResponseType(typeof(decimal), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<decimal>> GetExpectedTotal(
-            string symbol, decimal amount, Exchange exchange, CancellationToken cancellationToken)
-        {
-            var arbitrageBook = await GetArbitrageBook(symbol, exchange, cancellationToken);
+    [HttpGet("expected-total")]
+    [ProducesResponseType(typeof(decimal), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<decimal>> GetExpectedTotal(
+        string symbol, decimal amount, Exchange exchange, CancellationToken cancellationToken)
+    {
+        var arbitrageBook = await arbitrageBookRegistry.Find(symbol, exchange, cancellationToken);
 
-            if (arbitrageBook is null)
-                return NotFound(symbol);
+        if (arbitrageBook is null)
+            return NotFound(symbol);
 
-            return Ok(arbitrageBook.CalculateExpectedTotal(amount));
-        }
+        return Ok(arbitrageBook.CalculateExpectedTotal(amount));
+    }
 
-        [HttpGet("affordable-amount")]
-        [ProducesResponseType(typeof(decimal), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<decimal>> GetAffordableAmount(
-            string symbol, decimal budget, Exchange exchange, CancellationToken cancellationToken)
-        {
-            var arbitrageBook = await GetArbitrageBook(symbol, exchange, cancellationToken);
+    [HttpGet("affordable-amount")]
+    [ProducesResponseType(typeof(decimal), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<decimal>> GetAffordableAmount(
+        string symbol, decimal budget, Exchange exchange, CancellationToken cancellationToken)
+    {
+        var arbitrageBook = await arbitrageBookRegistry.Find(symbol, exchange, cancellationToken);
 
-            if (arbitrageBook is null)
-                return NotFound(symbol);
+        if (arbitrageBook is null)
+            return NotFound(symbol);
 
-            return Ok(arbitrageBook.CalculateAffordableAmount(budget));
-        }
+        return Ok(arbitrageBook.CalculateAffordableAmount(budget));
     }
 }

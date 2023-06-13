@@ -1,4 +1,4 @@
-﻿using Void.Application.Exchanges.Abstractions.Models;
+﻿using Void.Application.Exchanges.Models;
 
 namespace Void.Application.Exchanges.Abstractions;
 
