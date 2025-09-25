@@ -7,7 +7,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Void.Api", "Void.Api\Void.A
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Void.Application", "Void.Application\Void.Application.csproj", "{1EF3C777-6BF0-4E27-A0AE-85CFA3497713}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Void.Application.Tests", "Void.Application.Tests\Void.Application.Tests.csproj", "{03DEAFA7-EE19-44A7-A493-EFE52F7C4695}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Void.Application.Tests", "Void.Application.Tests\Void.Application.Tests.csproj", "{03DEAFA7-EE19-44A7-A493-EFE52F7C4695}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
